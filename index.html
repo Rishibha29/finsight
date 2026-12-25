@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FinSight</title>
+<meta name="claude:search" content="A playable finance learning app for India, the US, the UK and Japan. Make salary-day choices, grow savings with sliders, trade a made-up share through news events and bust money myths. Each country has its own theme.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;--bg:#1a1040;--card:#2a1c5e;--a:#ffad33;--b:#35d6a4;--ink:#2b2620;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 15px/1.55 Manrope,system-ui,sans-serif;transition:background .4s}
+main,header{max-width:430px;margin:auto;padding:14px 18px}
+select,button{font:inherit;color:var(--ink);cursor:pointer}
+select{background:var(--card);border:1px solid var(--a);border-radius:30px;padding:8px 14px;font-weight:700}
+.hero{border-radius:28px;padding:26px 22px;background:var(--art);overflow:hidden}
+h1{font-size:2rem;line-height:1.15;margin:0 0 8px;font-weight:800}h2{font-size:1.3rem}
+button{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:20px;padding:16px 18px;margin:12px 0;transition:transform .15s}
+button:hover{transform:translateY(-3px)}button:active{transform:scale(.97)}
+button b{display:block;font-size:1.1rem;color:var(--a)}
+.main{background:var(--a);color:#fff;font-weight:700;text-align:center}
+.box{background:var(--card);border-radius:22px;padding:18px;margin:12px 0;animation:in .45s cubic-bezier(.2,1.4,.4,1)}
+.big{font-size:2.2rem;font-weight:800;color:var(--b)}
+input{width:100%;accent-color:var(--a)}
+svg{width:100%;height:130px}
+body{padding-bottom:90px}
+#bg{position:fixed;inset:0;z-index:-1;opacity:.11;font-size:3.4rem;line-height:2.4;word-spacing:1.4rem;overflow:hidden;background:var(--pat)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 20px #0006}
+nav button{margin:0;padding:6px;text-align:center;background:none;font-size:.7rem;opacity:.6}nav button span{display:block;font-size:1.5rem}nav button.on{opacity:1;color:var(--a)}
+#splash{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .5s}
+#splash svg{width:80%;max-width:340px;height:180px}
+#splash g{transform-origin:bottom;transform-box:fill-box;animation:rise .6s cubic-bezier(.2,1.5,.4,1) backwards}
+@keyframes rise{from{transform:scaleY(0)}}
+a{color:var(--a);font-weight:700}
+h1,h2,.big,button b,.hero{font-family:Manrope,system-ui,sans-serif;letter-spacing:-.02em}
+.hero{color:#fff;transform:rotate(-1deg);box-shadow:3px 5px 0 #0002}
+.box,button:not(nav button){border:2px solid var(--ink);border-radius:18px 6px 20px 8px/8px 20px 6px 18px;box-shadow:3px 4px 0 #0003}
+.box{position:relative;background:var(--card) repeating-linear-gradient(transparent 0 27px,#3a6ea518 27px 28px);transform:rotate(-.4deg)}
+.box::before{content:"";position:absolute;top:-10px;left:42%;width:64px;height:18px;background:#e9c46a99;transform:rotate(-3deg)}
+button:nth-of-type(even){transform:rotate(.5deg)}
+button.main,button.main b{color:#fff}
+@keyframes in{from{opacity:0;transform:translateY(24px) scale(.95)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.box,button:not(nav button){border:1px solid #0000001a;border-radius:16px;box-shadow:0 2px 12px #0000000d;transform:none}
+.box{background:var(--card)}.box::before,#bg{display:none}.hero{transform:none;box-shadow:none;border-radius:20px}
+body{background-attachment:fixed}
+nav button svg{width:24px;height:24px;display:block;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:1.8}
+button.row{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:0;border:0!important;border-bottom:1px solid #0000001a!important;border-radius:0!important;box-shadow:none!important}
+.row svg{width:70px;height:30px}.r{text-align:right}.up{color:#0a8f62}.dn{color:#d63b55}
+.two{display:flex;justify-content:space-between;gap:10px}
+#qty{font:inherit;width:90px;padding:8px;border:1px solid #0003;border-radius:10px}
+.chart{height:210px}.quiz .cd{transform-box:fill-box;transform-origin:center;animation:draw .7s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes draw{from{transform:scaleY(0);opacity:0}}
+summary{padding:8px 0;cursor:pointer}input,#app select{font:inherit;padding:8px;border-radius:10px;border:1px solid #8886;background:var(--card);color:var(--ink);max-width:100%;box-sizing:border-box;margin:4px 0}nav button{font-size:.65rem}
+.name{font-size:2.4rem;animation:name .9s 1.3s cubic-bezier(.2,1.4,.4,1) backwards}
+@keyframes name{from{opacity:0;transform:translateY(30px);letter-spacing:.3em}}
+label.f{display:block;margin:8px 0;font-weight:600}label.f>input,label.f>select{display:block;width:100%}
+.bar{display:flex;justify-content:space-between}.bar button:not(nav button){width:auto;margin:0 0 6px;padding:6px 14px;font-size:.85rem}
+nav button{border:0;box-shadow:none;transform:none}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div><div id="splash"></div><header><select id="sel" aria-label="Country"></select> <select id="bgs" aria-label="Background" style="float:right"><option value="theme">Themed background</option><option value="plain">Plain</option><option value="dark">Dark</option></select></header>
+<main id="app"></main><nav id="nav" aria-label="Main"></nav>
+<script>
+const C={
+India:{f:"🇮🇳",m:"₹",pay:50000,sip:5000,long:"PPF",acc:"a demat account",reg:"SEBI",t:["#fbf0dc","#fffdf6","#b84a00","#0f7a52","#9a3412,#5b2a86"],facts:["BSE, founded in 1875, is Asia’s oldest stock exchange.","The word rupee comes from a Sanskrit word linked to shaped silver."]},
+USA:{f:"🇺🇸",m:"$",pay:4000,sip:300,long:"a 401(k) or Roth IRA",acc:"a brokerage account",reg:"the SEC",t:["#e8f0f8","#ffffff","#1557a8","#0f7a52","#0b3d7a,#99213a"],facts:["The New York Stock Exchange traces back to a 1792 agreement under a buttonwood tree.","US paper money is mostly cotton."]},
+UK:{f:"🇬🇧",m:"£",pay:2500,sip:200,long:"an ISA",acc:"a share dealing account",reg:"the FCA",t:["#f3ecdf","#fffcf3","#8a1c45","#0f6e5a","#6d1237,#123a5a"],facts:["The Bank of England was founded in 1694.","London traders once did business in coffee houses."]},
+Japan:{f:"🇯🇵",m:"¥",pay:250000,sip:20000,long:"NISA",acc:"a securities account",reg:"the Financial Services Agency",t:["#fbeef0","#fffafa","#b0305a","#1f6f8b","#2b2d6e,#9d2f58"],facts:["Osaka’s Dojima rice market was an early home of futures trading.","Candlestick charts are linked to Japanese rice traders."]}};
+const X={India:{deco:"🪷 ₹ 📈 🐘 🪙 ",pat:"repeating-radial-gradient(circle at 100% 0,#ffad33 0 2px,transparent 3px 34px)",d:"Thu 24 Dec 2026",n:[["Nifty falls about 1% before Christmas","IT, consumer goods and auto shares led the drop, with interest-rate worries in the background.","An index tracks a basket of shares, so it shows the market’s overall mood."]]},
+USA:{deco:"🗽 $ 📊 🦅 💵 ",pat:"repeating-linear-gradient(0deg,#5cc8ff 0 2px,transparent 3px 36px)",d:"Wed 23 Dec 2026",n:[["S&P 500 rises 0.8% to 7,378","The Dow closed back above 50,000 after a US–China trade truce was extended.","Trade news can move whole markets, not just single companies."]]},
+UK:{deco:"👑 £ 📈 ☂️ 🏦 ",pat:"repeating-linear-gradient(45deg,#f2c14e 0 2px,transparent 3px 30px)",d:"Thu 24 Dec 2026",n:[["FTSE 100 gains for a sixth day","It rose 0.4% to 10,946, helped by takeover interest in Imperial Brands.","Takeover interest often pushes a company’s share price up."]]},
+Japan:{deco:"🌸 ¥ 📈 🗻 🏮 ",pat:"repeating-radial-gradient(circle at 50% 100%,#ff8fab 0 2px,transparent 3px 26px)",d:"Fri 25 Dec 2026",n:[["Nikkei slips about 0.6%","Trading was quiet for the holidays, with the index near 60,245.","Thin holiday trading means fewer buyers and sellers than usual."]]}};
+let db={days:[],games:0,name:""};
+try{db={...db,...JSON.parse(localStorage.getItem("mq2"))}}catch(e){}
+let au;function beep(...f){try{au=au||new AudioContext();au.resume();f.forEach((hz,n)=>{const o=au.createOscillator(),g=au.createGain(),t=au.currentTime+n*.09;o.type="triangle";o.frequency.value=hz;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(au.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+const BUY=()=>beep(880,1320),SELL=()=>beep(1175,784),YES=()=>beep(660,880,990),NO=()=>beep(220,165);
+const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
+const deal=(k2,a,n)=>{db.seen=db.seen||{};let q=(db.seen[k2]||[]).filter(x=>x<a.length);if(q.length<n)q=q.concat(pick([...a.keys()].filter(x=>!q.includes(x)),a.length));db.seen[k2]=q.slice(n);save();return q.slice(0,n).map(x=>a[x])};
+const save=()=>{try{localStorage.setItem("mq2",JSON.stringify(db))}catch(e){}};
+const key=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.toLocaleDateString("en-CA")};
+const streak=()=>{let o=db.days.includes(key())?0:1,n=0;while(db.days.includes(key(o++)))n++;return n};
+function win(){db.games++;if(!db.days.includes(key()))db.days.push(key());save()}
+const F=["Amsterdam had one of the first stock exchanges, in the early 1600s.","The word “bankrupt” is linked to an Italian phrase for a broken bench.","Coins were used in Lydia over 2,500 years ago.","“Bull” and “bear” describe rising and falling markets.","China used paper money centuries before Europe did."];
+for(const n in C)C[n].facts.push(...F);
+const $=i=>document.getElementById(i),app=$("app"),sel=$("sel");
+let k="India",c=C[k];
+const money=n=>c.m+Math.round(n).toLocaleString();
+let paint=null;
+setInterval(()=>paint&&paint(),2000);
+let ctx=null;
+function bar(){
+  if(!ctx)return;const [back,again]=ctx,d=document.createElement("div");d.className="bar";
+  [["← Back",back],["↻ Restart",again]].forEach(([t,f])=>{if(!f)return;const b=document.createElement("button");b.textContent=t;b.onclick=f;d.append(b)});
+  app.prepend(d);
+}
+function show(h){paint=null;app.innerHTML=h;bar();scrollTo(0,0)}
+function btn(h,fn,cls){const b=document.createElement("button");b.innerHTML=h;b.className=cls||"";b.onclick=fn;app.append(b);return b}
+function theme(){const s=document.documentElement.style,[bg,card,a,b,art]=c.t;s.setProperty("--bg",bg);s.setProperty("--card",card);s.setProperty("--a",a);s.setProperty("--b",b);s.setProperty("--art",`linear-gradient(135deg,${art})`);s.setProperty("--pat",X[k].pat);const m=db.bg||"theme",dk=m==="dark";
+  if(dk){s.setProperty("--bg","#101418");s.setProperty("--card","#1b222b")}
+  s.setProperty("--ink",dk?"#eef2f6":"#2b2620");s.colorScheme=dk?"dark":"light";
+  const pic=`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><g fill="${a}" stroke="${a}" opacity=".13"><path d="M25 20v60M50 5v60M75 30v50"/><rect x="19" y="35" width="12" height="28"/><rect x="44" y="18" width="12" height="32"/><rect x="69" y="45" width="12" height="20"/><path d="M5 140l35-25 25 12 45-40" fill="none" stroke-width="3"/><text x="100" y="60" font-size="44">${c.m}</text></g></svg>`;
+  document.body.style.backgroundImage=m==="theme"?`url("data:image/svg+xml,${encodeURIComponent(pic)}")`:"none"}
+function guide(){
+  show(`<div class="hero"><h1>Before you risk real money</h1>Tap each warning to see what to do.</div><h2>Warning signs</h2>`);
+  [["“Guaranteed returns”","Walk away. Market returns are never guaranteed."],["Tips from strangers or group chats","Check who benefits. Pump-and-dump schemes push a price up, then sell to latecomers."],["Someone asks for your OTP or password","Never share it, whoever they say they are."],["Borrowing to invest","A fall can leave you owing money. Avoid it as a beginner."],["Futures, options and leverage","Losses can be fast and large. Learn thoroughly before touching them."],["“Buy now or miss out”","Urgency is a sales tactic. Wait a day."]].forEach(([t,d])=>btn(`<b>⚠️ ${t}</b>`,e=>{const b=e.currentTarget;b.innerHTML=`<b>⚠️ ${t}</b>${d}`}));
+  app.insertAdjacentHTML("beforeend",`<h2>Your first steps</h2><div class="box"><ol><li>Build an emergency fund.</li><li>Clear costly debt.</li><li>Set a goal and a time frame.</li><li>Check that a platform is registered. In ${k}, look to ${c.reg}.</li><li>Practise here first, then start small.</li></ol></div>`);
+}
+const T=[["How to start investing", "1. Track spending. 2. Build an emergency fund. 3. Clear costly debt. 4. Get insurance. 5. Set a goal and time frame. 6. Start small and regularly.", "A clear order protects you from forced selling", "It takes patience"], ["Emergency fund", "Money for surprises, often 3 to 6 months of expenses, kept easy to reach.", "Avoids debt in a crisis", "Earns modest returns"], ["Budgeting", "Plan your income. A common rule of thumb is 50% needs, 30% wants, 20% saving.", "Shows where money goes", "The split won’t suit everyone"], ["SIP or regular investing", "A fixed amount goes into a fund on a schedule, often monthly. You buy more units when prices are low.", "Builds discipline and can start small", "No guaranteed return; value can fall"], ["Mutual funds", "Many people’s money pooled and invested by a fund.", "Diversified and simple", "Fees and market risk"], ["Index funds", "A fund that copies a market index.", "Usually low cost and broad", "Falls when the market falls"], ["Shares", "Part-ownership of a company.", "Growth and possible dividends", "One company can lose most of its value"], ["Fixed deposits", "Money locked with a bank for a set time at a stated rate.", "Predictable", "May trail inflation; early exit can cost"], ["Bonds", "A loan to a government or company that pays interest.", "Usually steadier than shares", "Default and interest rate risk"], ["Gold", "An asset people hold to diversify.", "Can move differently from shares", "Pays no income; price swings"], ["Retirement", "Start early and use long-term accounts.", "Long time for compounding", "Access is often restricted"], ["Term insurance", "Pays your family if you die during the term. Worth considering if others depend on your income.", "Large cover for a relatively low premium", "Usually nothing back if you outlive it"], ["Health insurance", "Helps pay medical bills. Check waiting periods, exclusions and limits.", "Protects savings", "Premiums rise; not everything is covered"], ["Loans and credit cards", "Borrowed money costs interest. Compare the full cost.", "Helps with big needs and builds history", "Unpaid balances grow fast"], ["Credit score", "A record of how reliably you repay.", "A good one can lower borrowing costs", "Missed payments stay on record"], ["Tax basics", "Know what you owe on salary and gains. Rules change, so check the official tax site.", "Planning can legally reduce tax", "Don’t buy a product only to save tax"], ["Trading, futures and options", "Short-term bets on price moves.", "Chance of quick gains", "Fast, large losses; most beginners should avoid it"], ["Crypto", "Digital assets with very large price swings.", "High upside is possible", "You could lose everything; scams are common"]],W={"Scams": [["Guaranteed returns", "Walk away"], ["Double your money offers", "Treat as a scam"], ["Asked for an OTP", "Never share it"], ["Asked for your PIN", "You never need a PIN to receive money"], ["Unknown payment link", "Don’t tap it"], ["Screen-sharing app request", "Refuse and hang up"], ["Caller claiming to be your bank", "Call the number on your card"], ["Police threats over video call", "Hang up and report"], ["Lottery you never entered", "Ignore it"], ["Job asking for a fee", "Don’t pay"], ["Loan needing money upfront", "Stop"], ["Stranger’s investment group", "Leave it"], ["QR code to get a refund", "Don’t scan and pay"]], "Investing": [["Investing without an emergency fund", "Build one first"], ["All money in one share", "Diversify"], ["Buying on hype", "Check the business first"], ["Chasing last year’s winner", "Past returns don’t promise more"], ["Panic selling", "Revisit your goal"], ["Checking prices constantly", "Set a review date"], ["Ignoring fees", "Compare charges"], ["Money needed soon in shares", "Keep it somewhere stable"], ["Cheap share price means bargain", "Judge the company, not the price"], ["Borrowing to invest", "Avoid it"], ["Product you don’t understand", "Don’t buy yet"], ["Unregistered adviser", "Verify registration"], ["Averaging down blindly", "Ask if your reason still holds"]], "Debt": [["Paying only the card minimum", "Pay in full"], ["Withdrawing cash on a credit card", "Avoid"], [" charges start quickly"], ["EMIs eating your salary", "Pause new borrowing"], ["Borrowing to repay borrowing", "Ask your lender for a plan"], ["Unknown loan app", "Check the lender is regulated"], ["Co-signing casually", "You may have to repay"], ["Skipping loan terms", "Read fees and penalties"], ["Missing due dates", "Set auto-pay"], ["Buy now, pay later stacking", "Track every instalment"], ["Lending money you need", "Say no kindly"]], "Insurance": [["No health cover", "Compare policies"], ["Relying only on employer cover", "It can end with the job"], ["Hiding health facts", "Declare them honestly"], ["Skipping exclusions", "Read before buying"], ["Mixing insurance and investing blindly", "Compare each separately"], ["No nominee", "Add one"], ["Letting a policy lapse", "Set reminders"], ["Buying under pressure", "Ask for time"]], "Daily habits": [["Same password everywhere", "Use unique ones"], ["Banking on public Wi-Fi", "Use mobile data"], ["Never reading statements", "Check monthly"], ["Forgotten subscriptions", "Cancel them"], ["Spending the whole raise", "Save part first"], ["No budget", "Track one month"], ["Signing blank forms", "Never do it"], ["Family doesn’t know your accounts", "Keep a safe list"]]},H=[["Money was taken or you paid a scammer", {"India": "Call 1930 at once, tell your bank, and file at cybercrime.gov.in.", "USA": "Tell your bank at once and report at reportfraud.ftc.gov.", "UK": "Call your bank at once, then report it to the police fraud reporting service.", "Japan": "Call your bank at once and contact the police."}], ["You shared an OTP, PIN or password", null, "Block the card, change passwords and call your bank."], ["Problem with a broker or fund", null, "Complain to the firm in writing. If unresolved, escalate to the market regulator."], ["Problem with a bank or insurer", null, "Keep the complaint number and use the official ombudsman or regulator portal."], ["You can’t pay a loan", null, "Contact the lender early and ask for a revised plan. Don’t borrow from unregulated apps."], ["Your investment fell sharply", null, "Don’t react at once. Check your goal, your mix and why you bought."]];
+function learn(){ctx=null;
+  show(`<h2>Learn money</h2>`);
+  btn("<b>⚠️ Warnings</b>"+Object.values(W).flat().length+" red flags and what to do",warn,"main");
+  btn("<b>🛟 If something goes wrong</b>Steps to take right away",help,"main");
+  T.forEach(([t,d,pro,con])=>btn(`<b>${t}</b>`,()=>{ctx=[learn];show(`<h2>${t}</h2><div class="box">${d}${t==="Retirement"?` In ${k}, look up ${c.long}.`:""}</div><div class="box"><b class="up">Benefit</b><br>${pro}</div><div class="box"><b class="dn">Watch out</b><br>${con}</div>`);}));
+}
+function warn(){ctx=[learn];
+  show("<h2>Warnings</h2>"+Object.entries(W).map(([g,a])=>`<h2>${g}</h2><div class="box">`+a.map(([t,d])=>`<details><summary>⚠️ ${t}</summary>${d}</details>`).join("")+"</div>").join(""));
+}
+function help(){ctx=[learn];
+  show("<h2>If something goes wrong</h2>"+H.map(([t,m,d])=>`<div class="box"><b>${t}</b><br>${m?m[k]:d}</div>`).join("")+`<p>Save screenshots, transaction IDs and complaint numbers.</p>`);
+}
+function spend(){ctx=null;
+  db.ex=db.ex||[];db.inc=db.inc||{};
+  const m=key().slice(0,7),l=db.ex.filter(e=>e.m===m),tot=l.reduce((a,e)=>a+e.a,0),inc=db.inc[k]||0,mine=l.filter(e=>e.k===k),sum=mine.reduce((a,e)=>a+e.a,0),want=mine.filter(e=>e.w),ws=want.reduce((a,e)=>a+e.a,0),by={};
+  mine.forEach(e=>by[e.c]=(by[e.c]||0)+e.a);
+  const big=[...want].sort((a,b)=>b.a-a.a)[0];
+  const tip=!mine.length?"Add your expenses to see advice.":inc&&sum>inc?"You’re spending more than you earn. Pause wants first.":big?`Look first at “${esc(big.n)}” (${money(big.a)}), your biggest optional spend.${inc&&ws>inc*.3?" Wants are above 30% of income.":""}`:"Everything is marked as a need. Compare prices on the biggest ones.";
+  show(`<h2>This month’s spending</h2><div class="box">Monthly income<br><input id="inc" type="number" value="${inc||""}"><div class="big">${money(sum)}</div>spent${inc?`, ${money(inc-sum)} left`:""}<br>Wants: ${money(ws)}</div><div class="box">${tip}</div><div class="box">${Object.entries(by).map(([n,v])=>`${n} ${money(v)}<div style="height:8px;background:var(--a);width:${v/sum*100}%;border-radius:8px"></div>`).join("")||"No expenses yet."}</div><div class="box"><input id="en" placeholder="What did you buy?" maxlength="30"> <input id="ea" type="number" placeholder="Amount"> <select id="ec">${["Rent","Food","Travel","Bills","Shopping","Fun","Health","Other"].map(x=>`<option>${x}</option>`).join("")}</select> <select id="ew"><option value="0">Need</option><option value="1">Want</option></select></div>`);
+  $("inc").onchange=()=>{db.inc[k]=+$("inc").value;save();spend()};
+  btn("Add expense",()=>{const a=+$("ea").value;if(a>0){db.ex.push({m,k,a,n:$("en").value||$("ec").value,c:$("ec").value,w:+$("ew").value});save();spend()}},"main");
+  mine.forEach(e=>btn(`${esc(e.n)} · ${money(e.a)} · ${e.w?"Want":"Need"}  ✕`,()=>{db.ex.splice(db.ex.indexOf(e),1);save();spend()}));
+}
+const tabs={home:['<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>',"Home",()=>home()],learn:['<svg viewBox="0 0 24 24"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/></svg>',"Learn",()=>learn()],spend:['<svg viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 10h18M15 15h3"/></svg>',"Spend",()=>spend()],play:['<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',"Play",()=>play()],news:['<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM7 9h10M7 13h10M7 17h6"/></svg>',"News",()=>news()],me:['<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-8 15-8 16 0"/></svg>',"Account",()=>account()]};
+let cur="home";
+function tab(t){cur=t;[...$("nav").children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));tabs[t][2]()}
+function home(){ctx=null;
+  show(`<div class="hero"><h1>FinSight</h1>Learn money before you risk it: clear guides, practice investing and a spending tracker.</div><h2>Your practice portfolio</h2><div class="box" id="hp"></div>`);
+  btn("Open portfolio",()=>market(),"main");
+  (paint=()=>{let inv=0,cur=0,l="";CO.forEach(([id,n],i)=>{const h=db.pf.h[id];if(!h)return;const p=price(i);inv+=h[0]*h[1];cur+=h[0]*p;l+=`<div class="two"><span>${n} × ${h[0]}</span>${pct(p,h[1])}</div>`});
+    $("hp").innerHTML=`Current value of your stocks<div class="big">${px(cur)}</div><div class="two"><span>Invested<br><b>${px(inv)}</b></span><span class="r">Returns<br><b class="${cur>=inv?"up":"dn"}">${cur>=inv?"+":"−"}${px(Math.abs(cur-inv))}</b> ${inv?pct(cur,inv):""}</span></div><hr>${l||"No shares yet. Buy your first practice share."}`})();
+}
+const CO=[["CHAI","Chai & Chips",1],["SOLR","Sunny Solar",1.8],["ROBO","Robo Rickshaw",.6],["BOOK","Paper Kite Books",.9],["MILK","Moo Dairy",1.3],["GAME","Pixel Arcade",2.2]];
+const rnd=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)};
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+if(!db.pf){db.pf={start:today(),skip:0,cash:10000,h:{}};save()}
+const now=()=>Math.max(0,today()-db.pf.start)+db.pf.skip;
+const ev=(d,i)=>{const r=rnd(d,i+9);return r<.18?[-1,["Weak sales reported","A key manager quits","Costs are climbing","Factory delay announced"][d*7+i&3]]:r>.82?[1,["Big new order announced","Profit beats expectations","New product sells out","Debt paid off early"][d*5+i&3]]:[0,["No major news","A quiet day","Nothing new from the company","Traders are waiting"][d+i&3]]};
+function series(i){let px=100*CO[i][2],out=[];for(let d=-12;d<=now();d++){const o=px;px=o*(1+(rnd(d,i)-.49)*.09+ev(d-1,i)[0]*.035);const hi=Math.max(o,px)*(1+rnd(d,i+3)*.025),lo=Math.min(o,px)*(1-rnd(d,i+6)*.025);out.push([o,hi,lo,px])}const z=out.at(-1);z[3]*=live(i);z[1]=Math.max(z[1],z[3]);z[2]=Math.min(z[2],z[3]);return out}
+const price=i=>series(i).at(-1)[3];
+function candles(a,cls=""){const hi=Math.max(...a.map(x=>x[1])),lo=Math.min(...a.map(x=>x[2])),H=cls?190:90,y=v=>H+5-(v-lo)/(hi-lo||1)*H,w=Math.min(46,300/a.length),x0=(300-w*a.length)/2;
+  return `<svg class="${cls?"chart "+cls:""}" viewBox="0 0 300 ${H+10}">`+a.map(([o,h,l,c2],n)=>{const col=c2>=o?"#0a8f62":"#d63b55",x=x0+n*w+w/2;return `<g class="cd" style="animation-delay:${n*.15}s"><path d="M${x} ${y(h)}V${y(l)}" stroke="${col}" stroke-width="2"/><rect x="${x-w*.3}" y="${y(Math.max(o,c2))}" width="${w*.6}" height="${Math.max(2,Math.abs(y(o)-y(c2)))}" rx="2" fill="${col}"/></g>`}).join("")+"</svg>"}
+const live=i=>1+.012*Math.sin(Date.now()/7000+i*2)+.006*Math.sin(Date.now()/2300+i*5);
+const worth=()=>db.pf.cash+CO.reduce((t,[id],i)=>t+(db.pf.h[id]?db.pf.h[id][0]*price(i):0),0);
+const px=v=>c.m+v.toFixed(2);
+const pct=(v,b)=>`<span class="${v>=b?"up":"dn"}">${v>=b?"+":"−"}${Math.abs(b?(v/b-1)*100:0).toFixed(2)}%</span>`;
+function market(msg=""){ctx=[()=>tab(cur)];
+  const own=CO.map((x,i)=>i).filter(i=>db.pf.h[CO[i][0]]);
+  show(`<h2>Investments</h2><div class="box" id="sum"></div><p>${msg||`Practice money, made-up companies. Day ${now()+1}.`}</p>`);
+  const row=i=>{const b=btn("",()=>stock(i),"row");b.dataset.i=i};
+  if(own.length){app.insertAdjacentHTML("beforeend","<h2>Your holdings</h2>");own.forEach(row)}
+  app.insertAdjacentHTML("beforeend","<h2>Explore stocks</h2>");CO.forEach((x,i)=>own.includes(i)||row(i));
+  btn("Skip to next day",()=>{db.pf.skip++;save();win();market("A new day. Check what moved.")},"main");
+  (paint=()=>{let inv=0,cur=0;own.forEach(i=>{const [q,av]=db.pf.h[CO[i][0]];inv+=q*av;cur+=q*price(i)});
+    $("sum").innerHTML=`Current value<div class="big">${px(cur)}</div><div class="two"><span>Invested<br><b>${px(inv)}</b></span><span class="r">Total returns<br><b class="${cur>=inv?"up":"dn"}">${cur>=inv?"+":"−"}${px(Math.abs(cur-inv))}</b> ${inv?pct(cur,inv):""}</span></div><hr>Available cash <b>${px(db.pf.cash)}</b>`;
+    app.querySelectorAll(".row").forEach(b=>{const i=+b.dataset.i,a=series(i).slice(-12),p=a.at(-1)[3],h=db.pf.h[CO[i][0]];
+      b.innerHTML=`<span style="flex:1"><strong>${CO[i][1]}</strong><br><small>${h?h[0]+" shares":CO[i][0]}</small></span>${candles(a)}<span class="r">${px(h?h[0]*p:p)}<br><small>${h?pct(p,h[1]):pct(p,a.at(-2)[3])}</small></span>`})})();
+}
+function stock(i,msg=""){ctx=[()=>market()];
+  const [id,n]=CO[i],h=db.pf.h[id]||[0,0],e=ev(now(),i);
+  show(`<h2>${n}</h2><div class="box"><div id="top"></div><div id="ch"></div><small>News: ${e[1]}. It may or may not move tomorrow’s price.</small></div><div class="box" id="pos"></div>${msg?`<p><b>${msg}</b></p>`:""}<label>Quantity <input id="qty" type="number" inputmode="numeric" min="1" value="1"></label>`);
+  const qty=()=>Math.max(1,Math.floor(+$("qty").value)||1);
+  btn("Buy",()=>{const q=qty(),p=price(i);if(db.pf.cash<p*q)return stock(i,"Not enough cash for that quantity.");BUY();db.pf.cash-=p*q;db.pf.h[id]=[h[0]+q,(h[0]*h[1]+p*q)/(h[0]+q)];save();win();stock(i,`Bought ${q} at ${px(p)}.`)},"main");
+  if(h[0])btn("Sell",()=>{const q=Math.min(qty(),h[0]),p=price(i);SELL();db.pf.cash+=q*p;if(q===h[0])delete db.pf.h[id];else db.pf.h[id]=[h[0]-q,h[1]];save();win();stock(i,`Sold ${q} at ${px(p)}, ${p>=h[1]?"a gain":"a loss"} of ${px(Math.abs((p-h[1])*q))}.`)});
+  
+  (paint=()=>{const a=series(i).slice(-14),p=a.at(-1)[3];$("top").innerHTML=`<div class="big">${px(p)}</div>${pct(p,a.at(-2)[3])} today`;$("ch").innerHTML=candles(a,"live");
+    $("pos").innerHTML=h[0]?`<div class="two"><span>Shares<br><b>${h[0]}</b></span><span>Average<br><b>${px(h[1])}</b></span><span class="r">Returns<br><b>${pct(p,h[1])}</b></span></div>`:"You don’t own this yet."})();
+}
+function candleQ(){
+  const r=(x,y)=>x+Math.random()*(y-x),b=r(20,30),z=r(12,22);
+  const up=[b,b+z+r(2,8),b-r(2,8),b+z],dn=[b+z,up[1],up[2],b];
+  const T=[
+  [[up],"What did the price do in this candle?","Closed above its open","Closed below its open","Ended where it began"],
+  [[dn],"And here?","Closed below its open","Closed above its open","Ended where it began"],
+  [[up],"The tip of the top wick marks…","The highest price","The closing price","The opening price"],
+  [[dn],"The tip of the bottom wick marks…","The lowest price","The opening price","The average price"],
+  [[up],"The bottom edge of this green body is the…","Opening price","Closing price","Lowest price"],
+  [[dn],"The bottom edge of this red body is the…","Closing price","Opening price","Highest price"],
+  [[[b,b+z,b-z,b+.5]],"Name this one.","Doji","Marubozu","Engulfing"],
+  [[[b+8,b+z,b-z/2,b+8.4]],"Almost no body. What does it suggest?","Indecision","Strong buying","Trading stopped"],
+  [[[b,b+z,b,b+z]],"A full green body, no wicks. Name it.","Green marubozu","Hammer","Doji"],
+  [[[b+z,b+z,b,b]],"A full red body, no wicks. It shows…","Sellers led all period","Buyers led all period","Nobody traded"],
+  [[[b+14,b+19,b-8,b+18]],"Small body, long lower wick. Name it.","Hammer shape","Shooting star","Marubozu"],
+  [[[b+4,b+28,b+1,b]],"Small body, long upper wick. Name it.","Shooting star shape","Hammer","Doji"],
+  [[[b+z,b+z+3,b-3,b],[b-2,b+z+8,b-4,b+z+5]],"Which two-candle pattern is this?","Bullish engulfing","Bearish engulfing","Two dojis"],
+  [[up,[b+z+2,b+z+5,b-6,b-3]],"And this pair?","Bearish engulfing","Bullish engulfing","Morning star"],
+  [[up,[b+z*.7,b+z*.8,b+z*.2,b+z*.35]],"A small candle sits inside the big body. It’s called…","Harami, or inside bar","Engulfing","Marubozu"],
+  [[[b,b+11,b-2,b+9],[b+9,b+21,b+7,b+19],[b+19,b+31,b+17,b+29]],"Three rising green candles are known as…","Three white soldiers","Three black crows","Evening star"],
+  [[[b+29,b+31,b+17,b+19],[b+19,b+21,b+7,b+9],[b+9,b+11,b-2,b]],"Three falling red candles are known as…","Three black crows","Three white soldiers","Morning star"],
+  [[[b+25,b+27,b+9,b+10],[b+7,b+10,b+3,b+7.5],[b+9,b+25,b+8,b+23]],"Fall, pause, recovery. Name it.","Morning star","Evening star","Three crows"]];
+  T.push([[up,dn,up],"The distance between open and close is called the…","Real body","Wick","Volume"],[[up,dn,up],"The thin lines above and below the body are…","Wicks, or shadows","Trend lines","Averages"],[[up,dn,up],"A one-day candle covers…","One trading day","One hour","One week"],[[up,dn,up],"How many prices does one candle show?","Four","Two","Six"],[[up,dn,up],"Very long wicks on both sides suggest…","Big swings during the period","A calm period","No trades"],[[up,dn,up],"Support is a price area where…","Buying has often slowed a fall","Selling always starts","Trading is banned"],[[up,dn,up],"Resistance is a price area where…","Rises have often stalled","Falls always stop","Prices are fixed"],[[up,dn,up],"Higher highs and higher lows describe…","An uptrend","A downtrend","A flat market"],[[up,dn,up],"Lower highs and lower lows describe…","A downtrend","An uptrend","A breakout upward"],[[up,dn,up],"A pattern is more meaningful when you also check…","The trend and volume","The logo colour","A forwarded tip"],[[up,dn,up],"A stop-loss is meant to…","Limit a loss","Guarantee a profit","Raise the price"],[[up,dn,up],"A gap up means a period opened…","Above the previous high","Below the previous low","At the previous close"],[[up,dn,up],"Volume tells you…","How many shares traded","The company’s profit","The dividend"],[[up,dn,up],"Can a candle pattern predict with certainty?","No, it is only a clue","Yes, always","Yes, if it is green"]);
+  return T;
+}
+let round;
+function reader(n=0,sc=0){ctx=[play,()=>reader()];
+  if(!n){const T=candleQ();round=deal("candle",[...T.keys()],10).map(x=>T[x])}
+  if(n===10){win();show(`<div class="box"><div class="big">${sc}/10</div>Candles give clues, never promises.</div>`);btn("Next 10 questions",()=>reader(),"main");return}
+  const [a,q,...o]=round[n];show(`<small>Question ${n+1} of 10</small><div class="box">${candles(a,"quiz")}<h2>${q}</h2></div>`);
+  pick(o,3).forEach(t=>btn(t,()=>{const ok=t===o[0];ok?YES():NO();show(`<div class="box">${candles(a,"live")}<h2>${ok?"Correct":"Not quite"}</h2>${o[0]}</div>`);btn("Continue",()=>reader(n+1,sc+ok),"main")}));
+}
+function play(){ctx=null;
+  show("<h2>Pick your game</h2>");
+  btn("<b>🕯️ Candle reader</b>Decode candlestick charts.",()=>reader());
+  btn("<b>💼 Practice market</b>Build a portfolio and watch it day by day.",()=>market());
+  btn("<b>💸 Salary day</b>Live five money moments. Can you stay afloat?",life);
+  btn("<b>⏳ Money time machine</b>Drag time forward and watch savings grow.",machine);
+  btn("<b>📰 Trading floor</b>News breaks. Do you hold or sell?",floor);
+  btn("<b>🕵️ Myth buster</b>Spot the money lies people believe.",()=>myth(0,0));
+}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+function news(){ctx=null;
+  const x=X[k];
+  show(`<h2>${c.f} Market news</h2>`+x.n.map(([t,d,w])=>x.live?`<div class="box"><small>${esc(d)}</small><h2><a target="_blank" rel="noopener" href="${esc(w)}">${esc(t)}</a></h2></div>`:`<div class="box"><small>${x.d}</small><h2>${t}</h2>${d}<p>💡 ${w}</p></div>`).join("")+`<div class="box"><a target="_blank" rel="noopener" href="https://news.google.com/search?q=${encodeURIComponent(k+" stock market when:1d")}">Open today’s live headlines ↗</a></div>`);
+}
+// To collect age groups on your own hosted copy, fill in both values from your Google Form.
+const FORM_URL="",AGE_FIELD="";
+const age=d=>{const b=new Date(d),n=new Date();return n.getFullYear()-b.getFullYear()-(n<new Date(n.getFullYear(),b.getMonth(),b.getDate())?1:0)};
+const group=a=>a<25?"18-24":a<35?"25-34":a<45?"35-44":"45+";
+function editProfile(){ctx=[account];
+  const u=db.user||{},opt=(l,v)=>l.map(x=>`<option${x===v?" selected":""}>${x}</option>`).join("");
+  show(`<h2>My profile</h2><div class="box"><label class="f">Name<input id="nm" maxlength="30" value="${esc(db.name)}"></label><label class="f">Date of birth<input id="dob" type="date" max="${key()}" value="${esc(u.dob||"")}"></label><label class="f">I am a<select id="job">${opt(["Student","Working professional","Business owner","Homemaker","Retired","Other"],u.job)}</select></label><label class="f">Money experience<select id="lvl">${opt(["New to it","Know the basics","Already investing"],u.level)}</select></label>${FORM_URL?`<label><input type="checkbox" id="ok"> Share only my age group to help improve the app</label>`:"<small>Saved only on this device.</small>"}<p id="err" aria-live="polite"></p></div>`);
+  btn("Save",()=>{const nm=$("nm").value.trim(),dob=$("dob").value,a=age(dob);
+    if(!nm||!dob||!(a>=0&&a<120)){$("err").textContent="Please enter your name and a valid date of birth.";return}
+    db.name=nm;db.user={dob,job:$("job").value,level:$("lvl").value};
+    if(FORM_URL&&$("ok").checked&&a>=18&&db.sent!==group(a)){db.sent=group(a);fetch(FORM_URL,{method:"POST",mode:"no-cors",body:new URLSearchParams({[AGE_FIELD]:db.sent})}).catch(()=>{})}
+    save();account()},"main");
+  
+}
+function account(){ctx=null;
+  const week=[6,5,4,3,2,1,0].map(o=>db.days.includes(key(o))?"🔥":"⚪").join(" ");
+  show(`<div class="hero"><h1>${db.name?esc(db.name):"My account"}</h1><div class="big" style="color:#fff">🔥 ${streak()}</div>day streak</div><div class="box">Last 7 days (today on the right)<h2>${week}</h2>Games finished: ${db.games}<br>Days learned: ${db.days.length}</div>`);
+  const u=db.user;
+  if(u){app.insertAdjacentHTML("beforeend",`<div class="box"><h2>My details</h2>Date of birth: <b>${esc(u.dob.split("-").reverse().join("/"))}</b><br>Age: <b>${age(u.dob)}</b><br>I am a: <b>${esc(u.job)}</b><br>Money experience: <b>${esc(u.level)}</b></div>`);btn("Edit profile",editProfile,"main")}
+  else btn("Complete your profile",editProfile,"main");
+}
+function life(){ctx=[play,life];
+  const S=[
+  ["Your salary lands. First move?",["Set aside savings first",20,10,"Paying yourself first means saving happens before spending can eat it."],["Spend, save what’s left",0,-5,"Often nothing is left at month end."]],
+  ["Your phone dies. You have no emergency fund yet.",["Buy a modest one with cash",-10,5,"Smaller hit, no debt."],["Flagship on credit card, pay minimum",-30,-15,"Card interest on unpaid balances is usually very high."]],
+  ["A friend swears a coin will double this week.",["Skip it",0,10,"Promises of quick, sure returns are a classic warning sign."],["Put in a big chunk",-25,-15,"It could rise, but you could lose most of it."]],
+  [`You want to invest for 10+ years.`,["A diversified index fund",25,10,`It spreads risk across many companies. In ${k}, also read up on ${c.long}.`],["All in one hot share",-10,-10,"One company’s bad news can sink everything."]],
+  ["Markets fall 20%. Your stomach drops.",["Stay with the long plan",15,5,"Falls happen. Selling in panic locks in the loss."],["Sell everything",-15,-5,"You turn a paper loss into a real one."]],["Your salary rises.",["Raise your savings too",12,8,"Lifestyle creep can swallow a raise."],["Upgrade everything",-12,-8,"Lifestyle creep can swallow a raise."]],["A sale ends tonight.",["Buy only if it was already planned",12,8,"A discount on something unneeded is still spending."],["Grab it on credit",-12,-8,"A discount on something unneeded is still spending."]],["You get a bonus.",["Clear costly debt first",12,8,"Paying off high interest is a sure saving."],["Book a luxury trip on EMI",-12,-8,"Paying off high interest is a sure saving."]],["A caller asks for your OTP.",["Hang up",12,8,"A one-time password should never be shared."],["Share it quickly",-12,-8,"A one-time password should never be shared."]],["A friend wants you to co-sign a loan.",["Read the terms and say no if you can’t repay it",12,8,"A co-signer can be made to pay."],["Sign to be nice",-12,-8,"A co-signer can be made to pay."]],["You have no health insurance.",["Compare policies now",12,8,"Cover bought early protects your savings."],["Wait until you’re ill",-12,-8,"Cover bought early protects your savings."]],["Three subscriptions sit unused.",["Cancel them",12,8,"Small leaks add up every month."],["Keep them just in case",-12,-8,"Small leaks add up every month."]],["You need money in six months.",["Keep it somewhere stable",12,8,"Shares can fall right when you need cash."],["Put it all in shares",-12,-8,"Shares can fall right when you need cash."]],["An app promises 5% every day.",["Stay away",12,8,"Promises like that are a classic scam sign."],["Invest your savings",-12,-8,"Promises like that are a classic scam sign."]],["A goal is two years away.",["Save a fixed sum monthly",12,8,"A set amount makes progress visible."],["Hope there’s money left",-12,-8,"A set amount makes progress visible."]],["Your card bill arrives.",["Pay it in full",12,8,"Unpaid balances usually attract high interest."],["Pay only the minimum",-12,-8,"Unpaid balances usually attract high interest."]],["A stock you own has doubled.",["Check if your mix is still balanced",12,8,"One big winner can leave you exposed."],["Put everything else into it",-12,-8,"One big winner can leave you exposed."]]];
+  S.splice(0,S.length,...deal("life",S,7));
+  let i=0,w=50,p=50;
+  const meter=(n,v)=>`${n}<div style="height:10px;background:#0006;border-radius:9px"><div style="height:10px;width:${Math.max(0,Math.min(100,v))}%;background:var(--b);border-radius:9px;transition:width .6s"></div></div>`;
+  (function ask(){
+    if(i===S.length){win();show(`<div class="box"><h2>${w>=90?"Money strategist 🦉":w>=50?"Steady builder 🧱":"Lesson learner 🔥"}</h2>${meter("Wealth",w)}${meter("Peace of mind",p)}</div>`);btn("Play again",life,"main");return}
+    const [q,...o]=S[i];
+    show(`${meter("Wealth",w)}${meter("Peace of mind",p)}<div class="box"><h2>${q}</h2></div>`);
+    o.sort(()=>Math.random()-.5).forEach(([t,dw,dp,why])=>btn(t,()=>{w+=dw;p+=dp;i++;(dw>0?YES:NO)();show(`${meter("Wealth",w)}${meter("Peace of mind",p)}<div class="box"><h2>${dw>0||dp>0?"Smart call":"That one stings"}</h2>${why}</div>`);btn("Next",ask,"main")}));
+  })();
+}
+function machine(){ctx=[play,machine];
+  show(`<h2>Money time machine</h2><div class="box">Every month: <b id="am"></b><input id="s" type="range" min="1" max="10" value="4" aria-label="Monthly amount">Years: <b id="yl"></b><input id="y" type="range" min="1" max="30" value="10" aria-label="Years"></div><div class="box"><div class="big" id="tot"></div><span id="in"></span><svg id="g" viewBox="0 0 300 100" preserveAspectRatio="none"></svg>Assumes 8% a year, only as an example. Real returns vary and can be negative.</div>`);
+  const up=()=>{const m=c.sip*$("s").value/4,Y=+$("y").value,v=n=>m*((1.00643**(n*12)-1)/.00643);
+    $("am").textContent=money(m);$("yl").textContent=Y;$("tot").textContent=money(v(Y));$("in").textContent=`You put in ${money(m*12*Y)}. The rest is compounding.`;
+    let h="";for(let n=1;n<=Y;n++){const x=(n-1)*300/Y,H=v(n)/v(Y)*100;h+=`<rect x="${x}" y="${100-H}" width="${240/Y}" height="${H}" fill="var(--b)"/><rect x="${x}" y="${100-m*12*n/v(Y)*100}" width="${240/Y}" height="${m*12*n/v(Y)*100}" fill="var(--a)"/>`}$("g").innerHTML=h};
+  let played=false;$("s").oninput=$("y").oninput=()=>{up();if(!played){played=true;win()}};up();
+}
+function floor(){ctx=[play,floor];
+  const N=[["Company reports record sales",.12],["Rumour of an accounting problem",-.18],["Rumour turns out false",.15],["Whole market slides on global worries",-.14],["New rival launches",-.07],["Big new contract signed",.11],["Quiet week",.02],["Profit doubles",0.14],["Factory fire",-0.13],["Popular founder steps down",-0.09],["Export deal signed",0.09],["Tax change worries traders",-0.06],["Big investor buys in",0.08],["Product recall",-0.12],["Festive sales boom",0.1],["Raw material costs jump",-0.05],["Analysts turn cautious",-0.04],["New patent granted",0.06],["Court case dismissed",0.07],["Supply chain snag",-0.08],["Dividend announced",0.04]];
+  N.splice(0,N.length,...deal("news",N,10));
+  const start=c.pay;let cash=start,u=0,price=100,h=[100],i=0,msg="You can trade before each headline.";
+  (function draw(){
+    const tot=cash+u*price;
+    if(i===N.length){win();const hold=start*price/100;show(`<div class="box">You finished with<div class="big">${money(tot)}</div>Buying at the start and doing nothing: ${money(hold)}.<p>One game is mostly luck. In real life, frequent trading adds costs and many short-term traders lose money. To buy real shares in ${k} you need ${c.acc}; ${c.reg} oversees the market.</p></div>`);btn("Trade again",floor,"main");return}
+    const lo=Math.min(...h),r=Math.max(...h)-lo||1;
+    show(`<div class="box">Chai &amp; Chips Ltd<div class="big">${money(price)}</div><svg viewBox="0 0 300 100" preserveAspectRatio="none"><polyline fill="none" stroke="var(--a)" stroke-width="4" points="${h.map((v,n)=>n*300/N.length+","+(90-(v-lo)/r*80)).join(" ")}"/></svg>${msg}</div><p>Portfolio ${money(tot)} (${u?"invested":"in cash"})</p>`);
+    const next=()=>{const [t,m]=N[i++];price=Math.round(price*(1+m));h.push(price);msg=`📰 <b>${t}</b> ${m>0?"▲":"▼"} ${Math.abs(Math.round(m*100))}%`;draw()};
+    btn(u?"Sell all, then next headline":"Buy, then next headline",()=>{if(u){SELL();cash+=u*price;u=0}else{BUY();u=cash/price;cash=0}next()},"main");
+    btn(u?"Hold and see":"Wait in cash",next);
+  })();
+}
+let deck;
+function myth(i,s){ctx=[play,()=>myth(0,0)];
+  const M=[["You need to be rich to start investing.",0,"Many options let you start small."],["Higher possible returns usually come with higher risk.",1,"Be wary of anyone promising both high and guaranteed."],["A share priced at 10 is always cheaper value than one at 1,000.",0,"Price alone says nothing about what the company is worth."],["Inflation can shrink what your cash buys.",1,"If prices rise faster than your savings, you lose buying power."],["If a tip is all over social media, it’s safe.",0,"Hype is not research."],["A budget means never having fun.",0,"A budget can set money aside for fun."],["An emergency fund comes before risky investing.",1,"It stops a surprise forcing you to sell."],["Past returns guarantee future returns.",0,"They never do."],["Fees can eat a big chunk of long-term returns.",1,"Small yearly fees compound too."],["Paying only the minimum clears a card quickly.",0,"It drags on and costs interest."],["Diversifying removes all risk.",0,"It lowers some risk, not all."],["Starting early matters.",1,"Compounding gets more time."],["Insurance and investing do different jobs.",1,"One protects, one grows."],["Checking prices hourly improves returns.",0,"It often invites impulsive moves."],["A falling price always means a bargain.",0,"It can keep falling."],["A dividend is never guaranteed.",1,"Companies can cut or stop it."],["Cash at home is safe from inflation.",0,"Its buying power can still shrink."],["Borrowing to trade can magnify losses.",1,"You can lose more than expected, quickly."],["Experts can always time the market.",0,"Nobody does it reliably."]];
+  if(!i)deck=deal("myth",M,10);
+  if(i===deck.length){win();show(`<div class="box"><div class="big">${s}/10</div>myths handled.</div>`);return }
+  const [q,a,why]=deck[i];show(`<div class="box"><h2>“${q}”</h2></div>`);
+  [["True",1],["Myth",0]].forEach(([t,v])=>btn(t,()=>{(v===a?YES:NO)();show(`<div class="box"><h2>${v===a?"Nailed it 🎯":"Got you 👀"}</h2>${why}</div>`);btn("Next",()=>myth(i+1,s+(v===a)),"main")},"main"));
+}
+sel.innerHTML=Object.keys(C).map(n=>`<option value="${n}">${C[n].f} ${n}</option>`).join("");
+$("bgs").value=db.bg||"theme";$("bgs").onchange=()=>{db.bg=$("bgs").value;save();theme()};
+sel.onchange=()=>{k=sel.value;c=C[k];theme();tab(cur)};
+Object.entries(tabs).forEach(([t,[i,n]])=>{const b=document.createElement("button");b.dataset.t=t;b.innerHTML=`<span>${i}</span>${n}`;b.onclick=()=>tab(t);$("nav").append(b)});
+$("splash").innerHTML='<svg viewBox="0 0 280 160">'+[[110,30],[95,35],[105,-20],[75,45],[55,30],[65,-18],[40,40],[15,45]].map(([y,h],n)=>`<g style="animation-delay:${n*.18}s" stroke="${h<0?"#ff5c7a":"#35d6a4"}" fill="${h<0?"#ff5c7a":"#35d6a4"}"><path d="M${n*34+21} ${y-12}v${Math.abs(h)+30}" stroke-width="3"/><rect x="${n*34+10}" y="${y}" width="22" height="${Math.abs(h)}" rx="3"/></g>`).join("")+'</svg><h1 class="name">FinSight</h1>';
+const enter=()=>{$("splash").style.opacity=0;setTimeout(()=>$("splash").remove(),500)};
+setTimeout(enter,3200);
+theme();tab("home");
+fetch("news.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{for(const n in j)if(X[n]&&j[n].length){X[n].n=j[n];X[n].live=1}tab(cur)}).catch(()=>{});
+</script>
+</body>
+</html>
