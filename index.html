@@ -245,7 +245,9 @@ function news(){
     ? '<p class="up">● Latest feed loaded successfully</p>'
     : meta.status==="stale"
       ? '<p class="dn">● Feed refresh failed. Showing only recent cached headlines.</p>'
-      : '<p class="dn">● Verified recent headlines are currently unavailable. No sample headlines are being shown.</p>';
+      : rows.length
+        ? '<p class="dn">● Feed verification details are missing. Headlines are displayed, but their freshness cannot be confirmed.</p>'
+        : '<p class="dn">● Verified recent headlines are currently unavailable. No sample headlines are being shown.</p>';
   const cards=rows.map(item=>{
     if(!Array.isArray(item))return "";
     const [title,published,url,publisher]=item;
