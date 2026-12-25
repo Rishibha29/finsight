@@ -207,7 +207,7 @@ function moneyTools(){ctx=[learn];show('<div class="hero"><h1>Money tools</h1>Si
 }
 const tabs={home:['<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>',"Home",()=>home()],learn:['<svg viewBox="0 0 24 24"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/></svg>',"Learn",()=>learn()],spend:['<svg viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 10h18M15 15h3"/></svg>',"Spend",()=>spend()],play:['<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',"Play",()=>play()],news:['<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM7 9h10M7 13h10M7 17h6"/></svg>',"News",()=>news()],me:['<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-8 15-8 16 0"/></svg>',"Account",()=>account()]};
 let cur="home";
-function tab(t){cur=t;[...$("nav").children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));tabs[t][2]()}
+function tab(t){cur=t;[...$("nav").children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));tabs[t][2]();if(t==="news")loadNews()}
 function home(){ctx=null;
   db.ex=db.ex||[];db.inc=db.inc||{};db.goals=db.goals||[];
   const month=key().slice(0,7),entries=db.ex.filter(e=>e.m===month&&e.k===k),spent=entries.reduce((a,e)=>a+Number(e.a||0),0),income=Number(db.inc[k]||0),saved=income-spent;
@@ -301,6 +301,9 @@ let newsMeta={};
 function news(){
   ctx=null;
   const meta=(newsMeta&&newsMeta.countries&&newsMeta.countries[k])||{};
+  const generatedAt=Date.parse(newsMeta&&newsMeta.generated_at||"");
+  const maxAgeHours=Number(newsMeta&&newsMeta.max_age_hours)||72;
+  const feedFresh=Number.isFinite(generatedAt)&&generatedAt<=Date.now()+6*60*60*1000&&(Date.now()-generatedAt)<=maxAgeHours*60*60*1000;
   const escNews=t=>String(t??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const fmt=d=>{
     if(!d)return "Publication time unavailable";
@@ -308,11 +311,11 @@ function news(){
     return Number.isNaN(v.getTime())?"Publication time unavailable":v.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
   };
   const last=newsMeta&&newsMeta.generated_at?fmt(newsMeta.generated_at):"Not available";
-  const rows=(X[k]&&X[k].live&&Array.isArray(X[k].n))?X[k].n:[];
-  const state=meta.status==="fresh"
-    ? '<p class="up">● Latest feed loaded successfully</p>'
-    : meta.status==="stale"
-      ? '<p class="dn">● Feed refresh failed. Showing only recent cached headlines.</p>'
+  const rows=(feedFresh&&meta.status==="fresh"&&X[k]&&X[k].live&&Array.isArray(X[k].n))?X[k].n:[];
+  const state=feedFresh&&meta.status==="fresh"
+    ? '<p class="up">● Verified feed is recent and loaded successfully</p>'
+    : meta.status==="stale"||!feedFresh
+      ? '<p class="dn">● Feed is stale or could not be refreshed. Old headlines are hidden.</p>'
       : rows.length
         ? '<p class="dn">● Feed verification details are missing. Headlines are displayed, but their freshness cannot be confirmed.</p>'
         : '<p class="dn">● Verified recent headlines are currently unavailable. No sample headlines are being shown.</p>';
@@ -423,7 +426,8 @@ async function loadNews(){
     newsMeta=data._meta||{};
     for(const country of ["India","USA","UK","Japan"]){
       const rows=Array.isArray(data[country])?data[country]:[];
-      X[country].n=rows.filter(row=>Array.isArray(row)&&typeof row[0]==="string"&&row[0].trim()&&typeof row[2]==="string"&&row[2].startsWith("https://"));
+      const maxAge=Number(newsMeta.max_age_hours)||72,now=Date.now();
+      X[country].n=rows.filter(row=>{if(!Array.isArray(row)||typeof row[0]!=="string"||!row[0].trim()||typeof row[2]!=="string"||!row[2].startsWith("https://"))return false;const published=Date.parse(row[1]);return Number.isFinite(published)&&published<=now+6*60*60*1000&&now-published<=maxAge*60*60*1000;});
       X[country].n.sort((a,b)=>new Date(b[1]).getTime()-new Date(a[1]).getTime());
       X[country].live=X[country].n.length>0;
     }
