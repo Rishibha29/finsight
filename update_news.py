@@ -1,9 +1,138 @@
-import json, urllib.request, urllib.parse, xml.etree.ElementTree as ET
-out = {}
-for country in ["India", "USA", "UK", "Japan"]:
-    q = urllib.parse.quote(f"{country} stock market when:1d")
-    url = f"https://news.google.com/rss/search?q={q}&hl=en-IN&gl=IN&ceid=IN:en"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    items = ET.fromstring(urllib.request.urlopen(req, timeout=30).read()).findall(".//item")[:5]
-    out[country] = [[i.findtext("title"), i.findtext("pubDate"), i.findtext("link")] for i in items]
-json.dump(out, open("news.json", "w"), indent=1)
+#!/usr/bin/env python3
+"""Collect recent, country-specific market headlines for FinSight."""
+import json
+import re
+import time
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+OUTPUT = Path("news.json")
+MAX_AGE_HOURS = 72
+MAX_ITEMS = 8
+TIMEOUT = 20
+
+MARKETS = {
+    "India": ("en-IN", "IN", "IN:en", [
+        '(Nifty OR Sensex OR NSE OR BSE) (stock market OR shares OR stocks) when:3d',
+        '(Nifty OR Sensex OR NSE OR BSE) (site:reuters.com OR site:economictimes.indiatimes.com OR site:moneycontrol.com OR site:business-standard.com OR site:livemint.com) when:3d']),
+    "USA": ("en-US", "US", "US:en", [
+        '("S&P 500" OR Nasdaq OR Dow OR NYSE) (stock market OR shares OR stocks) when:3d',
+        '("S&P 500" OR Nasdaq OR Dow OR NYSE) (site:reuters.com OR site:cnbc.com OR site:marketwatch.com OR site:wsj.com OR site:apnews.com) when:3d']),
+    "UK": ("en-GB", "GB", "GB:en", [
+        '("FTSE 100" OR "London Stock Exchange" OR "Bank of England") (stocks OR shares OR markets) when:3d',
+        '("FTSE 100" OR "London Stock Exchange" OR "Bank of England") (site:reuters.com OR site:ft.com OR site:bbc.co.uk OR site:theguardian.com OR site:cityam.com) when:3d']),
+    "Japan": ("en-US", "JP", "JP:en", [
+        '("Nikkei 225" OR TOPIX OR "Tokyo Stock Exchange") (stocks OR shares OR markets) when:3d',
+        '("Nikkei 225" OR TOPIX OR "Tokyo Stock Exchange") (site:reuters.com OR site:asia.nikkei.com OR site:japantimes.co.jp OR site:english.kyodonews.net) when:3d']),
+}
+
+def utc_now():
+    return datetime.now(timezone.utc)
+
+def iso(value):
+    return value.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+def parse_date(value):
+    if not value:
+        return None
+    try:
+        result = parsedate_to_datetime(value)
+        if result.tzinfo is None:
+            result = result.replace(tzinfo=timezone.utc)
+        return result.astimezone(timezone.utc)
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+def clean(value):
+    return re.sub(r"\\s+", " ", value or "").strip()
+
+def fetch_country(country, settings, now):
+    hl, gl, ceid, queries = settings
+    cutoff = now - timedelta(hours=MAX_AGE_HOURS)
+    rows, seen, errors = [], set(), []
+    for query_text in queries:
+        params = urllib.parse.urlencode({"q": query_text, "hl": hl, "gl": gl, "ceid": ceid})
+        url = "https://news.google.com/rss/search?" + params
+        request = urllib.request.Request(url, headers={
+            "User-Agent": "Mozilla/5.0 (compatible; FinSightNews/1.0)",
+            "Accept": "application/rss+xml, application/xml, text/xml"})
+        try:
+            with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+                root = ET.fromstring(response.read())
+            for item in root.findall(".//item"):
+                title = clean(item.findtext("title"))
+                link = clean(item.findtext("link"))
+                published = parse_date(clean(item.findtext("pubDate")))
+                source = item.find("source")
+                publisher = clean(source.text if source is not None else "")
+                if not title or not link.startswith("https://") or not published:
+                    continue
+                if published < cutoff or published > now + timedelta(hours=6):
+                    continue
+                fingerprint = re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
+                if fingerprint in seen:
+                    continue
+                seen.add(fingerprint)
+                rows.append([title, iso(published), link, publisher])
+        except Exception as exc:
+            errors.append(str(exc)[:180])
+    rows.sort(key=lambda row: row[1], reverse=True)
+    if not rows:
+        raise RuntimeError("; ".join(errors) if errors else "No verifiable recent articles returned")
+    return rows[:MAX_ITEMS], errors
+
+def load_previous():
+    try:
+        data = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+def main():
+    now = utc_now()
+    previous = load_previous()
+    previous_meta = previous.get("_meta", {}).get("countries", {})
+    output, statuses = {}, {}
+    for country, settings in MARKETS.items():
+        try:
+            rows, errors = fetch_country(country, settings, now)
+            output[country] = rows
+            statuses[country] = {
+                "status": "fresh", "updated_at": iso(now), "count": len(rows),
+                "message": "Recent headlines collected successfully.",
+                "warning": "One search feed failed; results came from the other feed." if errors else None}
+            print(f"{country}: {len(rows)} recent headlines")
+        except Exception as exc:
+            cutoff = now - timedelta(hours=MAX_AGE_HOURS)
+            retained = []
+            for row in previous.get(country, []):
+                if not isinstance(row, list) or len(row) < 3:
+                    continue
+                published = parse_date(row[1])
+                if published and cutoff <= published <= now + timedelta(hours=6):
+                    retained.append(row[:4])
+            retained.sort(key=lambda row: row[1], reverse=True)
+            output[country] = retained[:MAX_ITEMS]
+            old = previous_meta.get(country, {})
+            statuses[country] = {
+                "status": "stale" if retained else "unavailable",
+                "updated_at": old.get("updated_at"),
+                "count": len(output[country]),
+                "message": "Refresh failed; recent cached headlines are shown." if retained else "No verified recent headlines are available.",
+                "error": str(exc)[:240]}
+            print(f"{country}: refresh failed: {exc}")
+        time.sleep(0.25)
+    output["_meta"] = {
+        "generated_at": iso(now), "max_age_hours": MAX_AGE_HOURS,
+        "countries": statuses,
+        "note": "Publication timestamps come from RSS items; generated_at is the feed-file refresh time."}
+    temporary = OUTPUT.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(OUTPUT)
+
+if __name__ == "__main__":
+    main()
