@@ -229,9 +229,38 @@ function play(){ctx=null;
   btn("<b>🕵️ Myth buster</b>Spot the money lies people believe.",()=>myth(0,0));
 }
 const esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
-function news(){ctx=null;
-  const x=X[k];
-  show(`<h2>${c.f} Market news</h2>`+x.n.map(([t,d,w])=>x.live?`<div class="box"><small>${esc(d)}</small><h2><a target="_blank" rel="noopener" href="${esc(w)}">${esc(t)}</a></h2></div>`:`<div class="box"><small>${x.d}</small><h2>${t}</h2>${d}<p>💡 ${w}</p></div>`).join("")+`<div class="box"><a target="_blank" rel="noopener" href="https://news.google.com/search?q=${encodeURIComponent(k+" stock market when:1d")}">Open today’s live headlines ↗</a></div>`);
+let newsMeta={};
+function news(){
+  ctx=null;
+  const meta=(newsMeta&&newsMeta.countries&&newsMeta.countries[k])||{};
+  const escNews=t=>String(t??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const fmt=d=>{
+    if(!d)return "Publication time unavailable";
+    const v=new Date(d);
+    return Number.isNaN(v.getTime())?"Publication time unavailable":v.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
+  };
+  const last=newsMeta&&newsMeta.generated_at?fmt(newsMeta.generated_at):"Not available";
+  const rows=(X[k]&&X[k].live&&Array.isArray(X[k].n))?X[k].n:[];
+  const state=meta.status==="fresh"
+    ? '<p class="up">● Latest feed loaded successfully</p>'
+    : meta.status==="stale"
+      ? '<p class="dn">● Feed refresh failed. Showing only recent cached headlines.</p>'
+      : '<p class="dn">● Verified recent headlines are currently unavailable. No sample headlines are being shown.</p>';
+  const cards=rows.map(item=>{
+    if(!Array.isArray(item))return "";
+    const [title,published,url,publisher]=item;
+    if(typeof title!=="string"||!title.trim()||typeof url!=="string"||!/^https:\/\/[^ ]+/i.test(url))return "";
+    return '<article class="box"><small>'+escNews(fmt(published))+(publisher?' · '+escNews(publisher):'')+'</small><h2><a target="_blank" rel="noopener noreferrer" href="'+escNews(url)+'">'+escNews(title)+'</a></h2></article>';
+  }).join("");
+  show('<h2>'+c.f+' Market news</h2>'+
+    '<div class="box" aria-live="polite"><b>'+escNews(k)+' news status</b>'+state+
+    '<small>Feed file generated: '+escNews(last)+' · Headlines: '+rows.length+'</small>'+
+    '<button type="button" class="main" id="refreshNews">↻ Reload latest feed</button></div>'+
+    (cards||'<div class="box">There are no verified recent headlines for '+escNews(k)+' right now. Try again later or use the live search below.</div>')+
+    '<div class="box"><a target="_blank" rel="noopener noreferrer" href="https://news.google.com/search?q='+encodeURIComponent(k+" stock market when:3d")+'">Search recent '+escNews(k)+' market headlines ↗</a></div>'+
+    '<small>Publication time is separate from the feed-file refresh time. Headlines are aggregated from publisher feeds; check the linked article before acting. This is informational, not investment advice.</small>');
+  const refresh=$("refreshNews");
+  if(refresh)refresh.onclick=()=>loadNews();
 }
 // To collect age groups on your own hosted copy, fill in both values from your Google Form.
 const FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLSeLlcTPSYRY4ERrzy50Zk6Xun-ImxKsXELxaleP3UW3fFQIrw/formResponse",AGE_FIELD="entry.1138893549";
@@ -308,7 +337,32 @@ $("splash").innerHTML='<svg viewBox="0 0 280 160">'+[[110,30],[95,35],[105,-20],
 const enter=()=>{$("splash").style.opacity=0;setTimeout(()=>$("splash").remove(),500)};
 setTimeout(enter,3200);
 theme();tab("home");
-fetch("news.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{for(const n in j)if(X[n]&&j[n].length){X[n].n=j[n];X[n].live=1}tab(cur)}).catch(()=>{});
+async function loadNews(){
+  const button=$("refreshNews");
+  if(button){button.disabled=true;button.textContent="Loading…";}
+  try{
+    const response=await fetch("news.json?ts="+Date.now(),{cache:"no-store"});
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    const data=await response.json();
+    if(!data||typeof data!=="object")throw new Error("Invalid news feed");
+    newsMeta=data._meta||{};
+    for(const country of ["India","USA","UK","Japan"]){
+      const rows=Array.isArray(data[country])?data[country]:[];
+      X[country].n=rows.filter(row=>Array.isArray(row)&&typeof row[0]==="string"&&row[0].trim()&&typeof row[2]==="string"&&row[2].startsWith("https://"));
+      X[country].n.sort((a,b)=>new Date(b[1]).getTime()-new Date(a[1]).getTime());
+      X[country].live=X[country].n.length>0;
+    }
+  }catch(error){
+    console.warn("FinSight news feed could not be loaded:",error);
+    newsMeta={};
+    for(const country of ["India","USA","UK","Japan"]){X[country].n=[];X[country].live=false;}
+  }finally{
+    const b=$("refreshNews");
+    if(b){b.disabled=false;b.textContent="↻ Reload latest feed";}
+    if(cur==="news")news();
+  }
+}
+
 </script>
 </body>
 </html>
