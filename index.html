@@ -223,7 +223,7 @@ function news(){ctx=null;
   show(`<h2>${c.f} Market news</h2>`+x.n.map(([t,d,w])=>x.live?`<div class="box"><small>${esc(d)}</small><h2><a target="_blank" rel="noopener" href="${esc(w)}">${esc(t)}</a></h2></div>`:`<div class="box"><small>${x.d}</small><h2>${t}</h2>${d}<p>💡 ${w}</p></div>`).join("")+`<div class="box"><a target="_blank" rel="noopener" href="https://news.google.com/search?q=${encodeURIComponent(k+" stock market when:1d")}">Open today’s live headlines ↗</a></div>`);
 }
 // To collect age groups on your own hosted copy, fill in both values from your Google Form.
-const FORM_URL="",AGE_FIELD="";
+const FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLSeLlcTPSYRY4ERrzy50Zk6Xun-ImxKsXELxaleP3UW3fFQIrw/formResponse",AGE_FIELD="entry.1138893549";
 const age=d=>{const b=new Date(d),n=new Date();return n.getFullYear()-b.getFullYear()-(n<new Date(n.getFullYear(),b.getMonth(),b.getDate())?1:0)};
 const group=a=>a<25?"18-24":a<35?"25-34":a<45?"35-44":"45+";
 function editProfile(){ctx=[account];
