@@ -209,10 +209,15 @@ const tabs={home:['<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg
 let cur="home";
 function tab(t){cur=t;[...$("nav").children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));tabs[t][2]()}
 function home(){ctx=null;
-  show(`<div class="hero"><h1>FinSight</h1>Learn money before you risk it: clear guides, practice investing and a spending tracker.</div><h2>Your practice portfolio</h2><div class="box" id="hp"></div>`);
-  btn("Open portfolio",()=>market(),"main");
-  (paint=()=>{let inv=0,cur=0,l="";CO.forEach(([id,n],i)=>{const h=db.pf.h[id];if(!h)return;const p=price(i);inv+=h[0]*h[1];cur+=h[0]*p;l+=`<div class="two"><span>${n} × ${h[0]}</span>${pct(p,h[1])}</div>`});
-    $("hp").innerHTML=`Current value of your stocks<div class="big">${px(cur)}</div><div class="two"><span>Invested<br><b>${px(inv)}</b></span><span class="r">Returns<br><b class="${cur>=inv?"up":"dn"}">${cur>=inv?"+":"−"}${px(Math.abs(cur-inv))}</b> ${inv?pct(cur,inv):""}</span></div><hr>${l||"No shares yet. Buy your first practice share."}`})();
+  db.ex=db.ex||[];db.inc=db.inc||{};db.goals=db.goals||[];
+  const month=key().slice(0,7),entries=db.ex.filter(e=>e.m===month&&e.k===k),spent=entries.reduce((a,e)=>a+Number(e.a||0),0),income=Number(db.inc[k]||0),saved=income-spent;
+  show('<div class="hero"><h1>FinSight</h1>Learn money before you risk it. Understand your spending, build savings goals and practise investing without real money.</div><h2>Your money snapshot</h2><div class="box"><div class="two"><span>Income entered</span><b>'+money(income)+'</b></div><div class="two"><span>Spent this month</span><b>'+money(spent)+'</b></div><div class="two"><span>Left after expenses</span><b class="'+(saved<0?"dn":"up")+'">'+money(saved)+'</b></div><small>'+(income?'Based on the income and expenses you entered.':'Add your monthly income in Spend to see your personal summary.')+'</small></div><div class="box"><b>Savings goals</b><p>'+db.goals.length+' active goal(s) · '+money(db.goals.reduce((a,g)=>a+Number(g.saved||0),0))+' saved toward goals</p></div><h2>Your practice portfolio</h2><div class="box" id="hp"></div>');
+  btn("Open spending tracker",()=>tab("spend"),"main");
+  btn("View savings goals",savingsGoals);
+  btn("Start learning",course);
+  btn("Open practice portfolio",()=>market(),"main");
+  (paint=()=>{let inv=0,cur=0,l="";CO.forEach(([id,n],i)=>{const h=db.pf.h[id];if(!h)return;const p=price(i);inv+=h[0]*h[1];cur+=h[0]*p;l+='<div class="two"><span>'+n+' × '+h[0]+'</span>'+pct(p,h[1])+'</div>'});
+    $("hp").innerHTML='SIMULATION · Made-up companies and simulated prices<div class="big">'+px(cur)+'</div><div class="two"><span>Invested<br><b>'+px(inv)+'</b></span><span class="r">Returns<br><b class="'+(cur>=inv?"up":"dn")+'">'+(cur>=inv?"+":"−")+px(Math.abs(cur-inv))+'</b> '+(inv?pct(cur,inv):"")+'</span></div><hr>'+(l||"No shares yet. Try a practice share when you are ready.")})();
 }
 const CO=[["CHAI","Chai & Chips",1],["SOLR","Sunny Solar",1.8],["ROBO","Robo Rickshaw",.6],["BOOK","Paper Kite Books",.9],["MILK","Moo Dairy",1.3],["GAME","Pixel Arcade",2.2]];
 const rnd=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)};
@@ -230,7 +235,7 @@ const px=v=>c.m+v.toFixed(2);
 const pct=(v,b)=>`<span class="${v>=b?"up":"dn"}">${v>=b?"+":"−"}${Math.abs(b?(v/b-1)*100:0).toFixed(2)}%</span>`;
 function market(msg=""){ctx=[()=>tab(cur)];
   const own=CO.map((x,i)=>i).filter(i=>db.pf.h[CO[i][0]]);
-  show(`<h2>Investments</h2><div class="box" id="sum"></div><p>${msg||`Practice money, made-up companies. Day ${now()+1}.`}</p>`);
+  show(`<h2>Practice market</h2><div class="box" id="sum"></div><div class="box"><b>SIMULATION ONLY</b><p>These are fictional companies, simulated prices and practice money. No real shares are bought or sold. Results do not predict real investment returns.</p></div><p>${msg||`Practice day ${now()+1}.`}</p>`);
   const row=i=>{const b=btn("",()=>stock(i),"row");b.dataset.i=i};
   if(own.length){app.insertAdjacentHTML("beforeend","<h2>Your holdings</h2>");own.forEach(row)}
   app.insertAdjacentHTML("beforeend","<h2>Explore stocks</h2>");CO.forEach((x,i)=>own.includes(i)||row(i));
@@ -341,12 +346,17 @@ function editProfile(){ctx=[account];
     save();account()},"main");
   
 }
+function exportMyData(){const payload={exportedAt:new Date().toISOString(),note:"FinSight data stored in this browser on this device.",data:db};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="finsight-backup-"+key()+".json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function clearMyData(){if(!confirm("This permanently clears FinSight data saved in this browser, including expenses, goals, learning progress and practice history. Export a backup first if you may need it. Continue?"))return;localStorage.removeItem("mq2");db={days:[],games:0,name:""};save();account()}
 function account(){ctx=null;
   const week=[6,5,4,3,2,1,0].map(o=>db.days.includes(key(o))?"🔥":"⚪").join(" ");
-  show(`<div class="hero"><h1>${db.name?esc(db.name):"My account"}</h1><div class="big" style="color:#fff">🔥 ${streak()}</div>day streak</div><div class="box">Last 7 days (today on the right)<h2>${week}</h2>Games finished: ${db.games}<br>Days learned: ${db.days.length}</div>`);
+  show('<div class="hero"><h1>'+(db.name?esc(db.name):"My account")+'</h1><div class="big" style="color:#fff">🔥 '+streak()+'</div>day streak</div><div class="box">Last 7 days (today on the right)<h2>'+week+'</h2>Games finished: '+db.games+'<br>Days learned: '+db.days.length+'</div>');
   const u=db.user;
-  if(u){app.insertAdjacentHTML("beforeend",`<div class="box"><h2>My details</h2>Date of birth: <b>${esc(u.dob.split("-").reverse().join("/"))}</b><br>Age: <b>${age(u.dob)}</b><br>I am a: <b>${esc(u.job)}</b><br>Money experience: <b>${esc(u.level)}</b></div>`);btn("Edit profile",editProfile,"main")}
+  if(u){app.insertAdjacentHTML("beforeend",'<div class="box"><h2>My details</h2>Date of birth: <b>'+esc(u.dob.split("-").reverse().join("/"))+'</b><br>Age: <b>'+age(u.dob)+'</b><br>I am a: <b>'+esc(u.job)+'</b><br>Money experience: <b>'+esc(u.level)+'</b></div>');btn("Edit profile",editProfile,"main")}
   else btn("Complete your profile",editProfile,"main");
+  app.insertAdjacentHTML("beforeend",'<div class="box"><h2>Your data and privacy</h2><p>Your expenses, goals and learning progress are stored in this browser on this device. They are not automatically synced to another device.</p><p>Download a backup before clearing browser data or switching devices.</p></div>');
+  btn("Download my FinSight backup",exportMyData,"main");
+  btn("Clear all data saved on this device",clearMyData);
 }
 function life(){ctx=[play,life];
   const S=[
