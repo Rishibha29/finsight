@@ -48,7 +48,7 @@ def parse_date(value):
         return None
 
 def clean(value):
-    return re.sub(r"\\s+", " ", value or "").strip()
+    return re.sub(r"\s+", " ", value or "").strip()
 
 def fetch_country(country, settings, now):
     hl, gl, ceid, queries = settings
