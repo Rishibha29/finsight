@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Collect recent, country-specific market headlines for FinSight."""
 import html
+from html.parser import HTMLParser
 import json
 import re
 import time
@@ -15,6 +16,7 @@ OUTPUT = Path("news.json")
 MAX_AGE_HOURS = 72
 MAX_ITEMS = 8
 TIMEOUT = 20
+ARTICLE_TIMEOUT = 7
 
 MARKETS = {
     "India": ("en-IN", "IN", "IN:en", [
@@ -51,6 +53,34 @@ def parse_date(value):
 def clean(value):
     return re.sub(r"\s+", " ", value or "").strip()
 
+class MetaDescriptionParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.description = ""
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != "meta" or self.description:
+            return
+        values = {str(k).lower(): str(v) for k, v in attrs if k and v}
+        key = (values.get("name") or values.get("property") or "").lower()
+        if key in ("description", "og:description", "twitter:description"):
+            self.description = clean(html.unescape(values.get("content", "")))
+
+def fetch_article_description(url):
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (compatible; FinSightNews/1.0)",
+        "Accept": "text/html,application/xhtml+xml"})
+    try:
+        with urllib.request.urlopen(request, timeout=ARTICLE_TIMEOUT) as response:
+            content_type = response.headers.get("Content-Type", "")
+            if "html" not in content_type.lower():
+                return ""
+            page = response.read(1024 * 1024).decode("utf-8", errors="replace")
+        parser = MetaDescriptionParser()
+        parser.feed(page)
+        return parser.description[:700]
+    except Exception:
+        return ""
+
 def fetch_country(country, settings, now):
     hl, gl, ceid, queries = settings
     cutoff = now - timedelta(hours=MAX_AGE_HOURS)
@@ -71,6 +101,8 @@ def fetch_country(country, settings, now):
                 source = item.find("source")
                 publisher = clean(source.text if source is not None else "")
                 description = clean(html.unescape(re.sub(r"<[^>]+>", " ", item.findtext("description") or "")))
+                if not description or re.sub(r"[^a-z0-9]+", " ", description.lower()).strip() == re.sub(r"[^a-z0-9]+", " ", title.lower()).strip():
+                    description = fetch_article_description(link)
                 if not title or not link.startswith("https://") or not published:
                     continue
                 if published < cutoff or published > now + timedelta(hours=6):
