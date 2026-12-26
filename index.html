@@ -212,6 +212,20 @@ function spend(){ctx=null;
   btn("Add expense",()=>{const amount=Number($("ea").value),name=$("en").value.trim(),category=$("ec").value;if(!(amount>0)||!Number.isFinite(amount)){alert("Enter an amount greater than zero.");return}db.ex.push({m:month,d:key(),k,a:amount,n:name||category,c:category,w:Number($("ew").value)});save();spend()},"main");
 }
 
+function netWorthTracker(){
+  ctx=[home,netWorthTracker];
+  db.netWorth=db.netWorth||{};
+  const data=db.netWorth[k]||{assets:{cash:0,investments:0,property:0,other:0},debts:{homeLoan:0,personalLoan:0,creditCard:0,other:0},history:[]};
+  const assetFields=[["cash","Cash and bank savings"],["investments","Investments"],["property","Property and valuables"],["other","Other assets"]];
+  const debtFields=[["homeLoan","Home loan"],["personalLoan","Personal or education loan"],["creditCard","Credit card dues"],["other","Other liabilities"]];
+  const total=o=>Object.values(o).reduce((a,v)=>a+Math.max(0,Number(v)||0),0);
+  const assets=total(data.assets),debts=total(data.debts),net=assets-debts;
+  show('<div class="hero"><h1>Net worth</h1>See what you own, what you owe and how your overall financial position changes over time. Enter approximate values; this is a personal snapshot, not a bank statement.</div><div class="box"><small>CURRENT NET WORTH</small><div class="big '+(net>=0?'up':'dn')+'">'+money(net)+'</div><div class="two"><span>Total assets</span><b>'+money(assets)+'</b></div><div class="two"><span>Total liabilities</span><b>'+money(debts)+'</b></div></div><div class="box"><h2>What you own</h2><p>Enter the current value of your assets.</p>'+assetFields.map(([id,label])=>'<label class="f">'+label+'<input type="number" min="0" step="0.01" id="nw_'+id+'" value="'+Number(data.assets[id]||0)+'"></label>').join("")+'</div><div class="box"><h2>What you owe</h2><p>Enter outstanding balances, not original loan amounts.</p>'+debtFields.map(([id,label])=>'<label class="f">'+label+'<input type="number" min="0" step="0.01" id="nw_'+id+'" value="'+Number(data.debts[id]||0)+'"></label>').join("")+'</div>');
+  btn("Save net-worth snapshot",()=>{const next={assets:{},debts:{},history:Array.isArray(data.history)?data.history:[]};for(const [id] of assetFields){const v=Number($("nw_"+id).value);if(!Number.isFinite(v)||v<0){alert("Enter valid non-negative asset amounts.");return}next.assets[id]=v}for(const [id] of debtFields){const v=Number($("nw_"+id).value);if(!Number.isFinite(v)||v<0){alert("Enter valid non-negative liability amounts.");return}next.debts[id]=v}const a=total(next.assets),d=total(next.debts),snapshot={month:key().slice(0,7),assets:a,debts:d,net:a-d};const idx=next.history.findIndex(x=>x.month===snapshot.month);if(idx>=0)next.history[idx]=snapshot;else next.history.push(snapshot);next.history.sort((x,y)=>x.month.localeCompare(y.month));db.netWorth[k]=next;save();netWorthTracker()},"main");
+  const history=(data.history||[]).slice().sort((a,b)=>b.month.localeCompare(a.month));
+  app.insertAdjacentHTML("beforeend",'<div class="box"><h2>Progress over time</h2><p>One saved snapshot per month. Saving again in the same month updates that month.</p>'+(history.length?history.map(x=>'<div class="two" style="border-bottom:1px solid #00000018;padding:10px 0"><span>'+new Date(x.month+"-01T12:00:00").toLocaleDateString(undefined,{month:"long",year:"numeric"})+'<br><small>Assets '+money(x.assets)+' · Owe '+money(x.debts)+'</small></span><b class="'+(x.net>=0?'up':'dn')+'">'+money(x.net)+'</b></div>').join(""):'<p>No snapshots yet. Save your first one to start tracking changes.</p>')+'</div>');
+  btn("Back to home",home);
+}
 function financialReports(){
   ctx=[home];
   db.ex=db.ex||[];db.inc=db.inc||{};db.incomeHistory=db.incomeHistory||{};
@@ -290,6 +304,7 @@ function home(){ctx=null;
   const upcomingBills=(db.bills||[]).filter(b=>b.k===k&&!b.paid&&b.d>=key()).sort((a,b)=>a.d.localeCompare(b.d)),nextBill=upcomingBills[0];
   show('<div class="hero"><h1>FinSight</h1>Learn money before you risk it. Understand your spending, build savings goals and practise investing without real money.</div><h2>Your money snapshot</h2><div class="box"><div class="two"><span>Income entered</span><b>'+money(income)+'</b></div><div class="two"><span>Spent this month</span><b>'+money(spent)+'</b></div><div class="two"><span>Left after expenses</span><b class="'+(saved<0?"dn":"up")+'">'+money(saved)+'</b></div><small>'+(income?'Based on the income and expenses you entered.':'Add your monthly income in Spend to see your personal summary.')+'</small></div><div class="box"><b>Savings goals</b><p>'+db.goals.length+' active goal(s) · '+money(db.goals.reduce((a,g)=>a+Number(g.saved||0),0))+' saved toward goals</p></div><div class="box"><b>Upcoming bills</b><p>'+upcomingBills.length+' unpaid upcoming bill reminder(s).'+(nextBill?' Next: '+esc(nextBill.name)+' · '+esc(nextBill.d):'')+'</p></div><h2>Your practice portfolio</h2><div class="box" id="hp"></div>');
   btn("View financial reports",financialReports);
+  btn("Open net-worth tracker",netWorthTracker);
   btn("Open financial calendar",financialCalendar);
   btn("Open spending tracker",()=>tab("spend"),"main");
   btn("View savings goals",savingsGoals);
