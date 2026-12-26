@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Collect recent, country-specific market headlines for FinSight."""
+import html
 import json
 import re
 import time
@@ -69,7 +70,7 @@ def fetch_country(country, settings, now):
                 published = parse_date(clean(item.findtext("pubDate")))
                 source = item.find("source")
                 publisher = clean(source.text if source is not None else "")
-                description = clean(ET.fromstring("<root>" + (item.findtext("description") or "").replace("&nbsp;", " ") + "</root>").itertext().__str__()) if False else clean(re.sub(r"<[^>]+>", " ", item.findtext("description") or ""))
+                description = clean(html.unescape(re.sub(r"<[^>]+>", " ", item.findtext("description") or "")))
                 if not title or not link.startswith("https://") or not published:
                     continue
                 if published < cutoff or published > now + timedelta(hours=6):
