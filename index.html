@@ -242,7 +242,7 @@ function billTracker(){ctx=[spend];db.bills=db.bills||[];
   btn("Back to spending",spend);
 }
 function financialCalendar(){
-  ctx=[billTracker];db.bills=db.bills||{};
+  ctx=[billTracker];db.bills=db.bills||[];
   let view=new Date(key().slice(0,7)+"-01T12:00:00");
   const render=()=>{
     const year=view.getFullYear(),month=view.getMonth(),first=new Date(year,month,1),days=new Date(year,month+1,0).getDate(),offset=first.getDay(),monthName=view.toLocaleDateString(undefined,{month:"long",year:"numeric"});
