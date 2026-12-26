@@ -157,16 +157,24 @@ const COURSE=[
 ]]
 ];
 const COURSE_EXAMPLES=["Start with one small habit: write down every expense for seven days.","Keep emergency savings separate from money meant for long-term investing.","A low EMI does not automatically mean a cheap loan.","A diversified investment can still fall when markets fall.","Review goals when your income, costs or responsibilities change."];
-function course(){ctx=[learn];db.lessonDone=db.lessonDone||[];const total=COURSE.reduce((n,m)=>n+m[2].length,0),done=db.lessonDone.length;
-  show('<div class="hero"><h1>Your money learning path</h1>Short lessons, plain-language examples and practical actions. Start with the first level and move at your own pace.</div><div class="box"><b>Learning progress</b><div class="big">'+done+'/'+total+'</div><div style="height:10px;background:#00000018;border-radius:20px;overflow:hidden"><div style="height:100%;width:'+(done/total*100)+'%;background:var(--b)"></div></div><small>Completed lessons are saved on this device.</small></div>');
-  COURSE.forEach((mod,mi)=>{app.insertAdjacentHTML("beforeend",'<h2>Level '+(mi+1)+' · '+esc(mod[0])+'</h2><p>'+esc(mod[1])+'</p>');mod[2].forEach((lesson,li)=>{const id=mi+"-"+li,finished=db.lessonDone.includes(id);btn('<b>'+(finished?'✓ ':'')+esc(lesson[0])+'</b>'+esc(lesson[1]),()=>{ctx=[course];show('<small>Level '+(mi+1)+' · Lesson '+(li+1)+'</small><h2>'+esc(lesson[0])+'</h2><div class="box">'+esc(lesson[1])+'</div><div class="box"><b>Real-life example</b><p>'+esc(lesson[2])+'</p></div><div class="box"><b>Try this</b><p>'+esc(lesson[3])+'</p></div>');if(!finished)btn("Mark lesson complete",()=>{db.lessonDone=db.lessonDone||[];db.lessonDone.push(id);save();course()},"main");else btn("Completed ✓",course,"main");btn("Back to learning path",course)});});});
+function course(path="all"){ctx=[learn];db.lessonDone=db.lessonDone||[];
+  const routes={new:{title:"Start with the basics",desc:"Begin with everyday money, budgeting and safe banking.",levels:[0,1,2]},basics:{title:"Build on what you know",desc:"Move into protection, investing basics and common choices.",levels:[4,5,6]},invest:{title:"Go further with investing",desc:"Explore investment products, risk and long-term planning.",levels:[5,6,7]},all:{title:"Your full learning path",desc:"All lessons, from everyday money to long-term planning.",levels:COURSE.map((_,i)=>i)}};
+  const route=routes[path]||routes.all,mods=route.levels.map(i=>COURSE[i]).filter(Boolean),total=mods.reduce((n,m)=>n+m[2].length,0),done=mods.reduce((n,m)=>n+m[2].filter((lesson,li)=>db.lessonDone.includes(COURSE.indexOf(m)+"-"+li)).length,0);
+  show('<div class="hero"><h1>'+route.title+'</h1>'+route.desc+'</div><div class="box"><b>Your progress</b><div class="big">'+done+'/'+total+'</div><div style="height:10px;background:#00000018;border-radius:20px;overflow:hidden"><div style="height:100%;width:'+(total?done/total*100:0)+'%;background:var(--b)"></div></div><small>Completed lessons are saved on this device.</small></div>');
+  mods.forEach(mod=>{const mi=COURSE.indexOf(mod);app.insertAdjacentHTML("beforeend",'<h2>'+esc(mod[0])+'</h2><p>'+esc(mod[1])+'</p>');mod[2].forEach((lesson,li)=>{const id=mi+"-"+li,finished=db.lessonDone.includes(id);btn('<b>'+(finished?'✓ ':'')+esc(lesson[0])+'</b>'+esc(lesson[1]),()=>{ctx=[()=>course(path),()=>course(path)];show('<small>'+esc(mod[0])+' · Lesson '+(li+1)+'</small><h2>'+esc(lesson[0])+'</h2><div class="box">'+esc(lesson[1])+'</div><div class="box"><b>Real-life example</b><p>'+esc(lesson[2])+'</p></div><div class="box"><b>Try this</b><p>'+esc(lesson[3])+'</p></div>');if(!finished)btn("Mark lesson complete",()=>{db.lessonDone=db.lessonDone||[];db.lessonDone.push(id);save();course(path)},"main");else btn("Completed ✓",()=>course(path),"main");btn("Back to learning path",()=>course(path))});});});
+  if(path!=="all")btn("<b>View every lesson</b>See the complete learning path.",()=>course("all"));
   btn("<b>📖 Financial glossary</b>Look up money words in simple language.",glossary);
   btn("<b>🧮 Money tools</b>Try budget, EMI, savings and compound-growth calculators.",moneyTools);
 }
 function learn(){ctx=null;db.lessonDone=db.lessonDone||[];
-  show('<div class="hero"><h1>Learn money</h1>Start from zero. Build understanding one small lesson at a time.</div>');
-  btn("<b>🧭 Start the beginner learning path</b>Structured lessons from money basics to investing.",course,"main");
-  btn("<b>📖 Financial glossary</b>Plain-English meanings for common money terms.",glossary);
+  const level=db.user&&db.user.level;
+  const preferred=level==="New to it"?"new":level==="Know the basics"?"basics":level==="Already investing"?"invest":"new";
+  show('<div class="hero"><h1>Learn money</h1>Choose a starting point. You can change paths or explore every lesson at any time.</div>');
+  btn("<b>🌱 Start with the basics</b>Everyday money, budgeting and safe banking.",()=>course("new"),preferred==="new"?"main":"");
+  btn("<b>📘 Build on what you know</b>Protect your money and understand investing basics.",()=>course("basics"),preferred==="basics"?"main":"");
+  btn("<b>📈 Go further with investing</b>Explore investment choices, risk and long-term plans.",()=>course("invest"),preferred==="invest"?"main":"");
+  btn("<b>See every lesson</b>Browse the complete learning path.",()=>course("all"));
+  btn("<b>📖 Financial glossary</b>Plain-language meanings for common money terms.",glossary);
   btn("<b>🧮 Money tools</b>Budget, emergency fund, EMI and compound-growth calculators.",moneyTools);
   btn("<b>🛡️ Money traps</b>"+Object.values(W).flat().length+" red flags and what to do",warn);
   btn("<b>🛟 If something goes wrong</b>Steps to take right away",help);
