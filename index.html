@@ -214,7 +214,7 @@ function financialReports(){
   const current=key().slice(0,7),months=new Set([current]);
   db.ex.filter(e=>e.k===k&&e.m).forEach(e=>months.add(e.m));
   Object.keys(db.incomeHistory).filter(x=>x.startsWith(k+"_")).forEach(x=>months.add(x.slice(k.length+1)));
-  const ordered=[...months].filter(x=>/^\\d{4}-\\d{2}$/.test(x)).sort().reverse();
+  const ordered=[...months].filter(x=>/^\d{4}-\d{2}$/.test(x)).sort().reverse();
   const totals=ordered.map(m=>{const entries=db.ex.filter(e=>e.k===k&&e.m===m),spent=entries.reduce((a,e)=>a+Number(e.a||0),0),income=Number(db.incomeHistory[k+"_"+m]||(m===current?db.inc[k]:0)||0),budget=db.budgets&&db.budgets[k+"_"+m]||{},category={};entries.forEach(e=>category[e.c||"Other"]=(category[e.c||"Other"]||0)+Number(e.a||0));return{m,entries,spent,income,left:income-spent,rate:income>0?(income-spent)/income*100:null,category,budget}});
   const selected=totals[0]||{m:current,entries:[],spent:0,income:0,left:0,rate:null,category:{},budget:{}};
   const max=Math.max(1,...totals.map(x=>x.spent));
