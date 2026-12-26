@@ -157,6 +157,14 @@ const COURSE=[
 ]]
 ];
 const COURSE_EXAMPLES=["Start with one small habit: write down every expense for seven days.","Keep emergency savings separate from money meant for long-term investing.","A low EMI does not automatically mean a cheap loan.","A diversified investment can still fall when markets fall.","Review goals when your income, costs or responsibilities change."];
+function learn(){ctx=null;db.lessonDone=db.lessonDone||[];
+  show('<div class="hero"><h1>Learn money</h1>Build your money knowledge with simple lessons, from the basics to advanced topics.</div>');
+  btn("<b>📚 Finance lessons</b>Three clear levels: Finance basics, Beyond the basics and Advanced finance.",()=>course("levels"),"main");
+  btn("<b>📖 Financial glossary</b>Plain-language meanings for common money terms.",glossary);
+  btn("<b>🧮 Money tools</b>Budget, emergency fund, EMI and compound-growth calculators.",moneyTools);
+  btn("<b>🛡️ Money traps</b>"+Object.values(W).flat().length+" red flags and what to do",warn);
+  btn("<b>🛟 If something goes wrong</b>Steps to take right away",help);
+}
 function course(path="levels"){
   ctx=[learn];db.lessonDone=db.lessonDone||[];
   const levels={
