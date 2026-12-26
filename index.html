@@ -238,7 +238,24 @@ function billTracker(){ctx=[spend];db.bills=db.bills||[];
   });
   app.insertAdjacentHTML("beforeend",'<div class="box"><b>Add a bill reminder</b><label class="f">Bill name<input id="billName" maxlength="40" placeholder="e.g. Electricity"></label><label class="f">Amount<input id="billAmount" type="number" min="1" step="1" placeholder="Amount"></label><label class="f">Next due date<input id="billDate" type="date" min="'+key()+'" value="'+key()+'"></label><label class="f">Frequency<select id="billRepeat"><option value="once">One-time</option><option value="monthly">Monthly</option></select></label></div>');
   btn("Save bill reminder",()=>{const name=$("billName").value.trim(),amount=Number($("billAmount").value),due=$("billDate").value,repeat=$("billRepeat").value;if(!name||!(amount>0)||!Number.isFinite(amount)||!due||due<key()){alert("Enter a name, a valid amount and a due date that is today or later.");return}db.bills.push({k,name,amount,d:due,repeat,paid:false});save();billTracker()},"main");
+  btn("Open financial calendar",financialCalendar,"main");
   btn("Back to spending",spend);
+}
+function financialCalendar(){
+  ctx=[billTracker];db.bills=db.bills||{};
+  let view=new Date(key().slice(0,7)+"-01T12:00:00");
+  const render=()=>{
+    const year=view.getFullYear(),month=view.getMonth(),first=new Date(year,month,1),days=new Date(year,month+1,0).getDate(),offset=first.getDay(),monthName=view.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+    const ym=year+"-"+String(month+1).padStart(2,"0");
+    const events=db.bills.filter(b=>b.k===k&&b.d&&b.d.slice(0,7)===ym).sort((a,b)=>a.d.localeCompare(b.d));
+    const cells=Array.from({length:offset},()=>'<div></div>').join("")+Array.from({length:days},(_,i)=>{const day=i+1,date=ym+"-"+String(day).padStart(2,"0"),items=events.filter(b=>b.d===date);return '<div style="min-height:74px;border:1px solid #00000018;border-radius:10px;padding:5px;min-width:0"><b>'+day+'</b>'+items.map(b=>'<div style="font-size:.68rem;line-height:1.2;margin-top:5px;color:'+(b.paid?"var(--b)":"var(--a)")+';overflow-wrap:anywhere">'+(b.paid?"✓ ":"• ")+esc(b.name)+'</div>').join("")+'</div>'}).join("");
+    show('<div class="hero"><h1>Financial calendar</h1>See your bill due dates at a glance. These are reminders, not automatic payments.</div><div class="box"><div class="two" style="align-items:center"><button type="button" id="calPrev" style="width:auto">‹</button><b>'+monthName+'</b><button type="button" id="calNext" style="width:auto">›</button></div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-top:12px">'+["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>'<small><b>'+d+'</b></small>').join("")+cells+'</div><p><small>• Unpaid reminder · ✓ Paid reminder</small></p></div>');
+    const list=events.length?events.map(b=>'<div class="two" style="padding:8px 0;border-bottom:1px solid #00000018"><span>'+esc(b.name)+'<br><small>'+esc(b.d)+(b.repeat==="monthly"?" · Monthly":" · One-time")+(b.paid?" · Paid":" · Unpaid")+'</small></span><b>'+money(b.amount)+'</b></div>').join(""):"<p>No bill reminders in this month.</p>";
+    app.insertAdjacentHTML("beforeend",'<div class="box"><b>Payments this month</b>'+list+'</div>');
+    $("calPrev").onclick=()=>{view=new Date(year,month-1,1);render()};$("calNext").onclick=()=>{view=new Date(year,month+1,1);render()};
+    btn("Back to bill reminders",billTracker);
+  };
+  render();
 }
 function savingsGoals(){ctx=[spend];db.goals=db.goals||[];
   show('<div class="hero"><h1>Savings goals</h1>Give your savings a purpose. Set a target, add contributions and track your progress.</div>');
@@ -267,6 +284,7 @@ function home(){ctx=null;
   const upcomingBills=(db.bills||[]).filter(b=>b.k===k&&!b.paid&&b.d>=key()).sort((a,b)=>a.d.localeCompare(b.d)),nextBill=upcomingBills[0];
   show('<div class="hero"><h1>FinSight</h1>Learn money before you risk it. Understand your spending, build savings goals and practise investing without real money.</div><h2>Your money snapshot</h2><div class="box"><div class="two"><span>Income entered</span><b>'+money(income)+'</b></div><div class="two"><span>Spent this month</span><b>'+money(spent)+'</b></div><div class="two"><span>Left after expenses</span><b class="'+(saved<0?"dn":"up")+'">'+money(saved)+'</b></div><small>'+(income?'Based on the income and expenses you entered.':'Add your monthly income in Spend to see your personal summary.')+'</small></div><div class="box"><b>Savings goals</b><p>'+db.goals.length+' active goal(s) · '+money(db.goals.reduce((a,g)=>a+Number(g.saved||0),0))+' saved toward goals</p></div><div class="box"><b>Upcoming bills</b><p>'+upcomingBills.length+' unpaid upcoming bill reminder(s).'+(nextBill?' Next: '+esc(nextBill.name)+' · '+esc(nextBill.d):'')+'</p></div><h2>Your practice portfolio</h2><div class="box" id="hp"></div>');
   btn("View financial reports",financialReports);
+  btn("Open financial calendar",financialCalendar);
   btn("Open spending tracker",()=>tab("spend"),"main");
   btn("View savings goals",savingsGoals);
   btn("Start learning",course);
