@@ -226,6 +226,27 @@ function netWorthTracker(){
   app.insertAdjacentHTML("beforeend",'<div class="box"><h2>Progress over time</h2><p>One saved snapshot per month. Saving again in the same month updates that month.</p>'+(history.length?history.map(x=>'<div class="two" style="border-bottom:1px solid #00000018;padding:10px 0"><span>'+new Date(x.month+"-01T12:00:00").toLocaleDateString(undefined,{month:"long",year:"numeric"})+'<br><small>Assets '+money(x.assets)+' · Owe '+money(x.debts)+'</small></span><b class="'+(x.net>=0?'up':'dn')+'">'+money(x.net)+'</b></div>').join(""):'<p>No snapshots yet. Save your first one to start tracking changes.</p>')+'</div>');
   btn("Back to home",home);
 }
+function debtPlanner(){
+  ctx=[home,debtPlanner];
+  db.debts=db.debts||{};
+  const loans=db.debts[k]||[];
+  const estimate=(balance,rate,payment)=>{
+    const monthly=rate/1200;
+    if(balance<=0)return {months:0,interest:0};
+    if(payment<=balance*monthly)return null;
+    let left=balance,interest=0,months=0;
+    while(left>0.01&&months<1200){const charge=left*monthly;interest+=charge;left=Math.max(0,left+charge-payment);months++}
+    return {months,interest};
+  };
+  const rows=loans.map((loan,i)=>{
+    const result=estimate(Number(loan.balance),Number(loan.rate),Number(loan.payment));
+    return '<div class="box"><div class="two"><b>'+esc(loan.name)+'</b><b>'+money(loan.balance)+'</b></div><p>Interest rate: '+loan.rate+'% per year · Monthly payment: '+money(loan.payment)+'</p>'+(result?'<div class="two"><span>Estimated time left</span><b>'+Math.floor(result.months/12)+' yr '+result.months%12+' mo</b></div><div class="two"><span>Estimated interest left</span><b>'+money(result.interest)+'</b></div>':'<p class="dn">This payment may not cover the monthly interest. Increase it to start paying down the loan.</p>')+'<button type="button" data-remove-debt="'+i+'">Remove</button></div>';
+  }).join("");
+  show('<div class="hero"><h1>Loan repayment plan</h1>Enter what you still owe and what you pay each month. FinSight will estimate how long it may take to clear the loan.</div><div class="box"><h2>Add a loan or card bill</h2><label class="f">What is it called?<input id="debtName" maxlength="50" placeholder="e.g. Education loan"></label><label class="f">Amount still to pay<input id="debtBalance" type="number" min="1" step="0.01" placeholder="e.g. 200000"></label><label class="f">Yearly interest rate (%)<input id="debtRate" type="number" min="0" max="100" step="0.01" placeholder="e.g. 10.5"></label><label class="f">How much do you pay each month?<input id="debtPayment" type="number" min="0.01" step="0.01" placeholder="e.g. 5000"></label><small>Use the interest rate and payment shown by your lender. This is an estimate, not a lender's final schedule.</small></div><div class="box"><h2>Your repayment plans</h2>'+(rows||'<p>No loans added yet. Add one above to see a simple payoff estimate.</p>')+'</div>');
+  btn("Add repayment plan",()=>{const name=$("debtName").value.trim(),balance=Number($("debtBalance").value),rate=Number($("debtRate").value),payment=Number($("debtPayment").value);if(!name||!(balance>0)||!Number.isFinite(rate)||rate<0||rate>100||!(payment>0)){alert("Please enter a name, amount, interest rate and monthly payment.");return}loans.push({name,balance,rate,payment});db.debts[k]=loans;save();debtPlanner()},"main");
+  app.querySelectorAll("[data-remove-debt]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.removeDebt);if(confirm("Remove this repayment plan?")){loans.splice(i,1);db.debts[k]=loans;save();debtPlanner()}});
+  btn("Back to home",home);
+}
 function financialReports(){
   ctx=[home];
   db.ex=db.ex||[];db.inc=db.inc||{};db.incomeHistory=db.incomeHistory||{};
@@ -305,6 +326,7 @@ function home(){ctx=null;
   show('<div class="hero"><h1>FinSight</h1>Learn money before you risk it. Understand your spending, build savings goals and practise investing without real money.</div><h2>Your money snapshot</h2><div class="box"><div class="two"><span>Income entered</span><b>'+money(income)+'</b></div><div class="two"><span>Spent this month</span><b>'+money(spent)+'</b></div><div class="two"><span>Left after expenses</span><b class="'+(saved<0?"dn":"up")+'">'+money(saved)+'</b></div><small>'+(income?'Based on the income and expenses you entered.':'Add your monthly income in Spend to see your personal summary.')+'</small></div><div class="box"><b>Savings goals</b><p>'+db.goals.length+' active goal(s) · '+money(db.goals.reduce((a,g)=>a+Number(g.saved||0),0))+' saved toward goals</p></div><div class="box"><b>Upcoming bills</b><p>'+upcomingBills.length+' unpaid upcoming bill reminder(s).'+(nextBill?' Next: '+esc(nextBill.name)+' · '+esc(nextBill.d):'')+'</p></div><h2>Your practice portfolio</h2><div class="box" id="hp"></div>');
   btn("View financial reports",financialReports);
   btn("Open net-worth tracker",netWorthTracker);
+  btn("Plan loan repayments",debtPlanner);
   btn("Open financial calendar",financialCalendar);
   btn("Open spending tracker",()=>tab("spend"),"main");
   btn("View savings goals",savingsGoals);
