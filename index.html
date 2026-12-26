@@ -398,8 +398,11 @@ function news(){
     if(!Array.isArray(item))return "";
     const [title,published,url,publisher,description]=item;
     if(typeof title!=="string"||!title.trim()||typeof url!=="string"||!/^https:\/\/[^ ]+/i.test(url))return "";
-    const summary=typeof description==="string"?description.trim():"";
-    return '<article class="box"><small>'+escNews(fmt(published))+(publisher?' · '+escNews(publisher):'')+'</small><h2><a target="_blank" rel="noopener noreferrer" href="'+escNews(url)+'">'+escNews(title)+'</a></h2>'+(summary?'<details class="news-summary"><summary>Quick summary</summary><p>'+escNews(summary)+'</p><small>Publisher-provided article excerpt · Open the original story for full context.</small></details>':'<p><small>Publisher feed did not provide an article summary. Open the original story for details.</small></p>')+'</article>';
+    let summary=typeof description==="string"?description.trim():"";
+    const normalizeText=t=>t.toLowerCase().replace(/&amp;/g,"and").replace(/[^a-z0-9]+/g," ").trim();
+    const cleanTitle=normalizeText(title),cleanSummary=normalizeText(summary);
+    if(!cleanSummary||cleanSummary===cleanTitle||cleanSummary.startsWith(cleanTitle+" ")||cleanTitle.startsWith(cleanSummary+" "))summary="";
+    return '<article class="box"><small>'+escNews(fmt(published))+(publisher?' · '+escNews(publisher):'')+'</small><h2><a target="_blank" rel="noopener noreferrer" href="'+escNews(url)+'">'+escNews(title)+'</a></h2>'+(summary?'<details class="news-summary"><summary>Quick summary</summary><p>'+escNews(summary)+'</p><small>Publisher-provided article excerpt · Open the original story for full context.</small></details>':'<p class="news-summary-unavailable"><small>A separate article summary is not available in the news feed yet. Open the original story for details.</small></p>')+'</article>';
   }).join("");
   show('<h2>'+c.f+' Market news</h2>'+
     '<div class="box" aria-live="polite"><b>'+escNews(k)+' news status</b>'+state+
