@@ -69,6 +69,7 @@ def fetch_country(country, settings, now):
                 published = parse_date(clean(item.findtext("pubDate")))
                 source = item.find("source")
                 publisher = clean(source.text if source is not None else "")
+                description = clean(ET.fromstring("<root>" + (item.findtext("description") or "").replace("&nbsp;", " ") + "</root>").itertext().__str__()) if False else clean(re.sub(r"<[^>]+>", " ", item.findtext("description") or ""))
                 if not title or not link.startswith("https://") or not published:
                     continue
                 if published < cutoff or published > now + timedelta(hours=6):
@@ -77,7 +78,7 @@ def fetch_country(country, settings, now):
                 if fingerprint in seen:
                     continue
                 seen.add(fingerprint)
-                rows.append([title, iso(published), link, publisher])
+                rows.append([title, iso(published), link, publisher, description[:700]])
         except Exception as exc:
             errors.append(str(exc)[:180])
     rows.sort(key=lambda row: row[1], reverse=True)
@@ -114,7 +115,7 @@ def main():
                     continue
                 published = parse_date(row[1])
                 if published and cutoff <= published <= now + timedelta(hours=6):
-                    retained.append(row[:4])
+                    retained.append(row[:5])
             retained.sort(key=lambda row: row[1], reverse=True)
             output[country] = retained[:MAX_ITEMS]
             old = previous_meta.get(country, {})
