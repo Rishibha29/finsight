@@ -166,24 +166,48 @@ function learn(){ctx=null;db.lessonDone=db.lessonDone||[];
   btn("<b>🛟 If something goes wrong</b>Steps to take right away",help);
 }
 function course(path="levels"){
-  ctx=[learn];db.lessonDone=db.lessonDone||[];
-  const levels={
-    one:{title:"Level 1 · Finance basics",desc:"Start here if you are new to money. Learn how income, spending, saving and banking work.",modules:[0,1,2]},
-    two:{title:"Level 2 · Beyond the basics",desc:"For learners who understand everyday money and want to protect it and understand the foundations of investing.",modules:[3,4]},
-    three:{title:"Level 3 · Advanced finance",desc:"For learners who understand the basics and want to explore investment products and build a long-term money plan.",modules:[5,6]}
-  };
-  const totalLessons=COURSE.reduce((n,m)=>n+m[2].length,0);
-  const completedLessons=new Set((db.lessonDone||[]).filter(id=>{const p=String(id).split("-");return p.length===2&&COURSE[Number(p[0])]&&COURSE[Number(p[0])][2][Number(p[1])];})).size;
+  ctx=[learn];db.lessonDone=Array.isArray(db.lessonDone)?db.lessonDone:[];
+  const levels=[
+    {key:"one",title:"Level 1 · Finance basics",desc:"Start here if you are new to money. Learn about income, spending, saving and banking.",modules:[0,1,2]},
+    {key:"two",title:"Level 2 · Beyond the basics",desc:"Build on what you know. Learn to protect your money and understand how investing works.",modules:[3,4]},
+    {key:"three",title:"Level 3 · Advanced finance",desc:"Explore investment choices, compare risks and plan for long-term goals.",modules:[5,6]}
+  ];
+  const validIds=new Set();
+  COURSE.forEach((mod,mi)=>mod[2].forEach((lesson,li)=>validIds.add(mi+"-"+li)));
+  const doneIds=new Set(db.lessonDone.map(String).filter(id=>validIds.has(id)));
+  const totalLessons=validIds.size,completedLessons=doneIds.size;
+  const countFor=l=>l.modules.reduce((n,mi)=>n+(COURSE[mi]?.[2]?.length||0),0);
+  const doneFor=l=>l.modules.reduce((n,mi)=>n+(COURSE[mi]?.[2]||[]).filter((lesson,li)=>doneIds.has(mi+"-"+li)).length,0);
   if(path==="levels"){
-    show('<div class="hero"><h1>Finance lessons</h1>Learn step by step. Start with Level 1 if you are new. Move to the next level when you feel ready.</div><div class="box"><b>Your overall progress</b><div class="big">'+completedLessons+'/'+totalLessons+'</div><small>Completed lessons are saved on this device.</small></div>');
-    Object.entries(levels).forEach(([key,l],i)=>{const count=l.modules.reduce((n,mi)=>n+COURSE[mi][2].length,0),finished=l.modules.reduce((n,mi)=>n+COURSE[mi][2].filter((x,li)=>db.lessonDone.includes(mi+"-"+li)).length,0);btn('<b>'+l.title+'</b>'+l.desc+'<br><small>'+finished+'/'+count+' lessons completed</small>',()=>course(key),i===0?"main":"");});
+    const pct=totalLessons?Math.round(completedLessons/totalLessons*100):0;
+    show('<div class="hero"><h1>Finance lessons</h1><p>Three levels, from everyday money basics to advanced topics. Start at Level 1 if you are new. You can move ahead whenever you feel ready.</p></div><div class="box"><b>Your learning progress</b><div class="big">'+completedLessons+' / '+totalLessons+'</div><div style="height:9px;background:#00000018;border-radius:20px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+pct+'%;background:var(--b)"></div></div><small>lessons completed · Your progress is saved on this device.</small></div>');
+    levels.forEach((l,i)=>{
+      const total=countFor(l),finished=doneFor(l),percent=total?Math.round(finished/total*100):0;
+      btn('<b>Level '+(i+1)+' of 3 · '+l.title.split("· ")[1]+'</b>'+l.desc+'<br><small>'+finished+' of '+total+' lessons completed · '+percent+'%</small>',()=>course(l.key),i===0?"main":"");
+    });
     btn("<b>📖 Financial glossary</b>Look up money words in simple language.",glossary);
     btn("<b>🧮 Money tools</b>Budget, EMI, savings and compound-growth calculators.",moneyTools);
     return;
   }
-  const level=levels[path]||levels.one,mods=level.modules.map(i=>COURSE[i]),total=mods.reduce((n,m)=>n+m[2].length,0),done=mods.reduce((n,m)=>n+m[2].filter((x,li)=>db.lessonDone.includes(COURSE.indexOf(m)+"-"+li)).length,0);
-  show('<div class="hero"><h1>'+level.title+'</h1>'+level.desc+'</div><div class="box"><b>Level progress</b><div class="big">'+done+'/'+total+'</div><div style="height:10px;background:#00000018;border-radius:20px;overflow:hidden"><div style="height:100%;width:'+(total?done/total*100:0)+'%;background:var(--b)"></div></div><small>Completed lessons are saved on this device.</small></div>');
-  mods.forEach(mod=>{const mi=COURSE.indexOf(mod),sectionName=mod[0].replace(/^[0-9]+\\s*[·.-]\\s*/,"");app.insertAdjacentHTML("beforeend",'<h2>'+esc(sectionName)+'</h2><p>'+esc(mod[1])+'</p>');mod[2].forEach((lesson,li)=>{const id=mi+"-"+li,finished=db.lessonDone.includes(id);btn('<b>'+(finished?'✓ ':'')+esc(lesson[0])+'</b>'+esc(lesson[1]),()=>{ctx=[()=>course(path),()=>course(path)];show('<small>'+esc(level.title)+' · '+esc(sectionName)+' · Lesson '+(li+1)+'</small><h2>'+esc(lesson[0])+'</h2><div class="box">'+esc(lesson[1])+'</div><div class="box"><b>Real-life example</b><p>'+esc(lesson[2])+'</p></div><div class="box"><b>Try this</b><p>'+esc(lesson[3])+'</p></div>');if(!finished)btn("Mark lesson complete",()=>{db.lessonDone=db.lessonDone||[];db.lessonDone.push(id);save();course(path)},"main");else btn("Completed ✓",()=>course(path),"main");btn("Back to levels",()=>course("levels"))});});});
+  const level=levels.find(l=>l.key===path)||levels[0];
+  const mods=level.modules.filter(mi=>COURSE[mi]).map(mi=>({mi,mod:COURSE[mi]}));
+  const total=countFor(level),done=doneFor(level),percent=total?Math.round(done/total*100):0;
+  show('<div class="hero"><small>LEVEL '+(levels.indexOf(level)+1)+' OF 3</small><h1>'+level.title+'</h1><p>'+level.desc+'</p></div><div class="box"><b>Level progress</b><div class="big">'+done+' / '+total+'</div><div style="height:9px;background:#00000018;border-radius:20px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+percent+'%;background:var(--b)"></div></div><small>'+percent+'% complete · Lessons are saved on this device.</small></div>');
+  mods.forEach(({mi,mod})=>{
+    const sectionName=mod[0].replace(/^\d+\s*[·.-]\s*/,"");
+    app.insertAdjacentHTML("beforeend",'<h2>'+esc(sectionName)+'</h2><p>'+esc(mod[1])+'</p>');
+    mod[2].forEach((lesson,li)=>{
+      const id=mi+"-"+li,finished=doneIds.has(id);
+      btn('<b>'+(finished?'✓ ':'')+esc(lesson[0])+'</b>'+esc(lesson[1])+'<br><small>'+(finished?"Completed":"Lesson "+(li+1))+'</small>',()=>{
+        ctx=[()=>course(path),()=>course(path)];
+        show('<small>LEVEL '+(levels.indexOf(level)+1)+' · '+esc(sectionName)+' · LESSON '+(li+1)+'</small><h2>'+esc(lesson[0])+'</h2><div class="box">'+esc(lesson[1])+'</div><div class="box"><b>Real-life example</b><p>'+esc(lesson[2])+'</p></div><div class="box"><b>Try this</b><p>'+esc(lesson[3])+'</p></div>');
+        if(!finished)btn("Mark lesson complete",()=>{db.lessonDone=Array.from(new Set([...(db.lessonDone||[]).map(String),id]));save();course(path)},"main");
+        else btn("Completed ✓",()=>course(path),"main");
+        btn("Back to this level",()=>course(path));
+        btn("Back to all levels",()=>course("levels"));
+      });
+    });
+  });
   btn("Back to all levels",()=>course("levels"));
 }
 function warn(){ctx=[learn];
