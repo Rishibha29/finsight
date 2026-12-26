@@ -247,6 +247,23 @@ function debtPlanner(){
   app.querySelectorAll("[data-remove-debt]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.removeDebt);if(confirm("Remove this repayment plan?")){loans.splice(i,1);db.debts[k]=loans;save();debtPlanner()}});
   btn("Back to home",home);
 }
+function moneyCheckup(){
+  ctx=[home,moneyCheckup];
+  db.ex=db.ex||[];db.inc=db.inc||{};db.goals=db.goals||[];
+  const month=key().slice(0,7),entries=db.ex.filter(e=>e.k===k&&e.m===month),spent=entries.reduce((a,e)=>a+Number(e.a||0),0),income=Number(db.inc[k]||0),left=income-spent,needs=entries.filter(e=>!(e.w===1||e.w===true)).reduce((a,e)=>a+Number(e.a||0),0),wants=entries.filter(e=>e.w===1||e.w===true).reduce((a,e)=>a+Number(e.a||0),0),goalSaved=db.goals.reduce((a,g)=>a+Number(g.saved||0),0),goalTarget=db.goals.reduce((a,g)=>a+Number(g.target||0),0),bills=(db.bills||[]).filter(b=>b.k===k&&!b.paid&&b.d>=key()).reduce((a,b)=>a+Number(b.amount||0),0);
+  const checks=[
+    {title:"Are you spending less than you earn?",value:income?left>=0?"You have "+money(Math.max(0,left))+" left this month.":"You have spent "+money(Math.abs(left))+" more than your income.":"Add your monthly income in Spend to check this.",good:income?left>=0:null,tip:income?(left>=0?"Keep some money aside before spending more.":"Review your expenses and check for costs you can reduce."):"Your income helps FinSight compare money coming in and going out."},
+    {title:"Are you keeping some money aside?",value:income?Math.max(0,left)>0?"You have money left after expenses.":"Nothing is left after recorded expenses.":"Add income and expenses to see what remains.",good:income?left>0:null,tip:"Try setting a small savings target you can manage each month."},
+    {title:"Are your needs and wants balanced?",value:spent?money(needs)+" on needs · "+money(wants)+" on wants":"Add expenses to see this split.",good:spent?wants<=spent*.4:null,tip:"There is no perfect split. Make sure essential costs are covered and optional spending fits your income."},
+    {title:"Are you building savings?",value:goalTarget?money(goalSaved)+" saved across your goals.":"No savings goals added yet.",good:goalTarget?goalSaved>0:null,tip:"Start with a small goal, such as unexpected expenses."},
+    {title:"Are upcoming bills covered?",value:bills?money(bills)+" in unpaid bills coming up.":"No unpaid upcoming bills recorded.",good:bills===0,tip:bills?"Keep bill dates in mind before using the money for other things.":"Keep adding bills so you can plan ahead."}
+  ];
+  const completed=checks.filter(x=>x.good===true).length;
+  show('<div class="hero"><h1>Your money check-up</h1>A simple look at your money this month. This is guidance, not a grade.</div><div class="box"><small>THIS MONTH</small><div class="big">'+completed+' of '+checks.length+' checks looking good</div><p>Use these notes to spot what may need your attention. Your results depend on the details you enter.</p></div>'+checks.map((x,i)=>'<div class="box"><div class="two"><b>'+(i+1)+'. '+x.title+'</b><b class="'+(x.good===true?'up':x.good===false?'dn':'')+'">'+(x.good===true?'Looking good':x.good===false?'Needs a look':'Not enough info')+'</b></div><p>'+x.value+'</p><small>'+x.tip+'</small></div>').join(""));
+  btn("Update my spending",()=>tab("spend"),"main");
+  btn("View savings goals",savingsGoals);
+  btn("Back to home",home);
+}
 function financialReports(){
   ctx=[home];
   db.ex=db.ex||[];db.inc=db.inc||{};db.incomeHistory=db.incomeHistory||{};
@@ -327,6 +344,7 @@ function home(){ctx=null;
   btn("View financial reports",financialReports);
   btn("Open net-worth tracker",netWorthTracker);
   btn("Plan loan repayments",debtPlanner);
+  btn("Check my money habits",moneyCheckup);
   btn("Open financial calendar",financialCalendar);
   btn("Open spending tracker",()=>tab("spend"),"main");
   btn("View savings goals",savingsGoals);
