@@ -117,3 +117,19 @@ jobs:
           print(f"Found {len(parser.parts)} inline script block(s); no external scripts on initial load.")
           PY
           node --check /tmp/finsight-inline.js
+
+      - name: Install browser test runner
+        run: |
+          npm install --no-save @playwright/test
+          npx playwright install --with-deps chromium
+      - name: Run browser smoke tests
+        run: npx playwright test
+      - name: Upload browser test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: finsight-browser-test-report
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
