@@ -341,6 +341,7 @@ function learn(){ctx=null;db.lessonDone=db.lessonDone||[];
 }
 function course(path="levels"){
   const courseModules=COURSE.map(m=>[m[0],m[1],m[2].map(x=>x.slice())]);
+  if(k!=="India"){const localize=v=>Array.isArray(v)?v.map(localize):typeof v==="string"?v.replace(/₹/g,c.m):v;for(let i=0;i<courseModules.length;i++)courseModules[i]=localize(courseModules[i])}
   if(k==="India"){
     courseModules.push(["8 · India-specific money systems","Understand the savings, retirement, tax and protection systems used in India.",[
       ["EPF and your UAN","Employees’ Provident Fund (EPF) is a retirement savings scheme for eligible employees. Your Universal Account Number (UAN) helps link your EPF accounts.","Check your EPF passbook and confirm contributions are recorded.","Find your UAN and explore the official EPFO member portal.","What does EPF mainly help eligible employees build?",["Retirement savings","A daily spending limit","A guaranteed stock return"],0,"EPF is a retirement savings scheme. Check current EPFO rules for eligibility and withdrawals."],
