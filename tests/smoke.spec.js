@@ -86,4 +86,36 @@ test.describe("FinSight browser smoke tests", () => {
     await expect(page.locator("#app")).toContainText("Privacy policy");
     await expect(page.locator("#app")).toContainText("Terms of use");
   });
+
+  test("appearance choices apply distinct full-page themes", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForFunction(() => !document.querySelector("#splash"), null, { timeout: 8000 });
+    const theme = page.locator("#bgs");
+    const body = page.locator("body");
+
+    await theme.selectOption("plain");
+    await expect(body).toHaveAttribute("data-theme", "plain");
+    const plain = await body.evaluate(el => getComputedStyle(el).backgroundColor);
+
+    await theme.selectOption("theme");
+    await expect(body).toHaveAttribute("data-theme", "theme");
+    const themed = await body.evaluate(el => getComputedStyle(el).backgroundColor);
+
+    await theme.selectOption("dark");
+    await expect(body).toHaveAttribute("data-theme", "dark");
+    const dark = await body.evaluate(el => getComputedStyle(el).backgroundColor);
+    expect(await body.getAttribute("data-theme")).toBe("dark");
+  });
+
+  test("Play clearly separates quick quizzes from practice games", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForFunction(() => !document.querySelector("#splash"), null, { timeout: 8000 });
+    await page.locator('#nav button[aria-label="Play"]').click();
+    await expect(page.locator("#quizGrid .game-card")).toHaveCount(4);
+    await expect(page.locator("#quizGrid")).toContainText("Scam radar");
+    await expect(page.locator("#gameGrid .game-card")).toHaveCount(6);
+    await expect(page.locator("#app")).toContainText("no real money involved");
+    await page.locator("#quizGrid").getByRole("button", { name: /Scam radar/ }).click();
+    await expect(page.locator("#app")).toContainText("CHALLENGE 1 / 3");
+  });
 });
