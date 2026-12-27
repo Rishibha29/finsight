@@ -420,6 +420,7 @@ function warn(){ctx=[learn];
 function help(){ctx=[learn];
   show("<h2>If something goes wrong</h2>"+H.map(([t,m,d])=>`<div class="box"><b>${t}</b><br>${m?m[k]:d}</div>`).join("")+`<p>Save screenshots, transaction IDs and complaint numbers.</p>`);
 }
+function ensureRecurringExpenses(){db.recurring=db.recurring||[];db.ex=db.ex||[];const month=key().slice(0,7);db.recurring.filter(r=>r.k===k&&r.active).forEach(r=>{let cursor=r.lastMonth||r.created||month;if(cursor>=month)return;while(cursor<month){const parts=cursor.split("-").map(Number);parts[1]++;if(parts[1]>12){parts[0]++;parts[1]=1}cursor=parts[0]+"-"+String(parts[1]).padStart(2,"0");if(cursor>month)break;const year=Number(cursor.slice(0,4)),monthNumber=Number(cursor.slice(5,7)),lastDay=new Date(year,monthNumber,0).getDate(),day=Math.min(Number(r.day)||1,lastDay),date=cursor+"-"+String(day).padStart(2,"0");if(!db.ex.some(e=>e.recurringId===r.id&&e.m===cursor))db.ex.push({m:cursor,d:date,k,a:Number(r.a),n:r.n,c:r.c,w:r.w,recurringId:r.id})}r.lastMonth=month});save()}
 function spend(){ctx=[home,spend];editingExpenseIndex=null;
   db.ex=db.ex||[];db.inc=db.inc||{};db.goals=db.goals||[];
   ensureRecurringExpenses();const month=key().slice(0,7);const mine=db.ex.filter(e=>e.m===month&&e.k===k),total=mine.reduce((a,e)=>a+Number(e.a||0),0),income=Number(db.inc[k]||0);
