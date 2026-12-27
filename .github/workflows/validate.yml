@@ -2,7 +2,7 @@ name: FinSight validation
 
 on:
   push:
-    branches: [cloud-sync-dev]
+    branches: [main, cloud-sync-dev]
   pull_request:
     branches: [main]
 
