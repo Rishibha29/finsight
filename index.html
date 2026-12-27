@@ -152,6 +152,13 @@ body[data-theme="theme"] .game-card{border-radius:17px!important}
 body[data-theme="plain"] .hero,body[data-theme="plain"] .box{border-radius:12px!important}
 body[data-theme="dark"] .learn-feature{background:#263c52!important}
 body[data-theme="dark"] .welcome-hero{background:linear-gradient(145deg,#1e354a,#294b63)!important}
+
+/* Learn tab: restore readable text contrast in Dark mode only */
+body[data-theme="dark"] #app .learn-intro{color:#c2ccd6!important}
+body[data-theme="dark"] #app>h2{color:#edf1f6!important}
+body[data-theme="dark"] #app .learn-card b{color:#edf1f6!important}
+body[data-theme="dark"] #app .learn-card small{color:#b9c4d0!important}
+
 .play-note{margin-top:14px;padding:10px 12px;border-radius:12px;background:#ffffff20;font-size:.86rem}
 .play-section-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:24px 2px 4px;color:var(--page-ink)}
 .play-section-title small{font-size:.76rem;font-weight:600;color:var(--muted)}
