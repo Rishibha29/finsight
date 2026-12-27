@@ -894,7 +894,7 @@ history.replaceState({finsight:true,tab:cur},"",location.href);
 window.addEventListener("popstate",event=>{historyHandling=true;if(ctx&&typeof ctx[0]==="function")ctx[0]();else if(event.state&&event.state.finsight&&event.state.tab)tab(event.state.tab,true);else tab("home",true);historyHandling=false});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").then(()=>{checkBillNotifications();setInterval(checkBillNotifications,6*60*60*1000)}).catch(error=>console.warn("Offline support unavailable",error)))}
 theme();const recoveryLink=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";if(recoveryLink){cloudRecovery=true;tab("me")}else if(!db.welcomeSeen){welcomeGuide(false)}else{tab("home")}
-async async function loadNews(){
+async function loadNews(){
   const button=$("refreshNews");
   if(button){button.disabled=true;button.textContent="Loading…";}
   try{
