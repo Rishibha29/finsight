@@ -16,13 +16,7 @@ OUTPUT = Path("news.json")
 MAX_AGE_HOURS = 72
 MAX_ITEMS = 8
 
-# Keep the feed focused on financial news relevant to the selected country.
-COUNTRY_TERMS = {
-    "India": ("nifty", "sensex", "nse", "bse", "rbi", "india", "indian", "rupee", "inr"),
-    "USA": ("s&p", "nasdaq", "dow", "nyse", "federal reserve", "fed", "us treasury", "u.s.", "american", "dollar"),
-    "UK": ("ftse", "london stock exchange", "bank of england", "uk", "british", "pound", "sterling"),
-    "Japan": ("nikkei", "topix", "tokyo stock exchange", "bank of japan", "boj", "japan", "japanese", "yen"),
-}
+# Keep the feed focused on financial reporting, not unrelated stories or stock tips.
 FINANCE_TERMS = (
     "stock", "share", "market", "equity", "bond", "bank", "interest rate",
     "inflation", "economy", "economic", "ipo", "fund", "currency", "forex",
@@ -40,10 +34,7 @@ def relevant_market_article(country, title, description):
     text = clean(f"{title} {description}").lower()
     if any(phrase in text for phrase in ADVICE_PHRASES):
         return False
-    return (
-        any(term in text for term in FINANCE_TERMS)
-        and any(term in text for term in COUNTRY_TERMS[country])
-    )
+    return any(term in text for term in FINANCE_TERMS)
 TIMEOUT = 20
 ARTICLE_TIMEOUT = 7
 
