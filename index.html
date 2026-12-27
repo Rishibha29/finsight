@@ -89,11 +89,12 @@ nav button span{font-size:1.35rem}
 }
 @media(hover:none){
   button:hover{transform:none}
-}</style>
+}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--a);outline-offset:3px}</style>
 </head>
 <body>
 <div id="bg" aria-hidden="true"></div><div id="splash"></div><header><select id="sel" aria-label="Country"></select> <select id="bgs" aria-label="Background" style="float:right"><option value="theme">Themed background</option><option value="plain">Plain</option><option value="dark">Dark</option></select></header>
-<main id="app"></main><nav id="nav" aria-label="Main"></nav>
+<main id="app"></main><nav id="nav" aria-label="Main navigation"></nav>
 <script>
 const C={
 India:{f:"🇮🇳",m:"₹",pay:50000,sip:5000,long:"PPF",acc:"a demat account",reg:"SEBI",t:["#fbf0dc","#fffdf6","#b84a00","#0f7a52","#9a3412,#5b2a86"],facts:["BSE, founded in 1875, is Asia’s oldest stock exchange.","The word rupee comes from a Sanskrit word linked to shaped silver."]},
@@ -430,7 +431,7 @@ function moneyTools(){ctx=[learn];show('<div class="hero"><h1>Money tools</h1>Si
 }
 const tabs={home:['<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>',"Home",()=>home()],learn:['<svg viewBox="0 0 24 24"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/></svg>',"Learn",()=>learn()],spend:['<svg viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 10h18M15 15h3"/></svg>',"Spend",()=>spend()],play:['<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',"Play",()=>play()],news:['<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM7 9h10M7 13h10M7 17h6"/></svg>',"News",()=>news()],me:['<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-8 15-8 16 0"/></svg>',"Account",()=>account()]};
 let cur="home";
-function tab(t){cur=t;[...$("nav").children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));tabs[t][2]();if(t==="news")loadNews()}
+function tab(t){cur=t;[...$("nav").children].forEach(b=>{const active=b.dataset.t===t;b.classList.toggle("on",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});tabs[t][2]();if(t==="news")loadNews()}
 function home(){ctx=null;
   db.ex=db.ex||[];db.inc=db.inc||{};
   const month=key().slice(0,7),entries=db.ex.filter(e=>e.m===month&&e.k===k),spent=entries.reduce((a,e)=>a+Number(e.a||0),0),income=Number(db.inc[k]||0),left=income-spent;
@@ -695,7 +696,7 @@ function myth(i,s){ctx=[play,()=>myth(0,0)];
 sel.innerHTML=Object.keys(C).map(n=>`<option value="${n}">${C[n].f} ${n}</option>`).join("");
 $("bgs").value=db.bg||"theme";$("bgs").onchange=()=>{db.bg=$("bgs").value;save();theme()};
 sel.onchange=()=>{k=sel.value;c=C[k];theme();tab(cur)};
-Object.entries(tabs).forEach(([t,[i,n]])=>{const b=document.createElement("button");b.dataset.t=t;b.innerHTML=`<span>${i}</span>${n}`;b.onclick=()=>tab(t);$("nav").append(b)});
+Object.entries(tabs).forEach(([t,[i,n]])=>{const b=document.createElement("button");b.type="button";b.dataset.t=t;b.setAttribute("aria-label",n);b.innerHTML=`<span aria-hidden="true">${i}</span>${n}`;b.onclick=()=>tab(t);$("nav").append(b)});
 $("splash").innerHTML='<svg viewBox="0 0 280 160">'+[[110,30],[95,35],[105,-20],[75,45],[55,30],[65,-18],[40,40],[15,45]].map(([y,h],n)=>`<g style="animation-delay:${n*.18}s" stroke="${h<0?"#ff5c7a":"#35d6a4"}" fill="${h<0?"#ff5c7a":"#35d6a4"}"><path d="M${n*34+21} ${y-12}v${Math.abs(h)+30}" stroke-width="3"/><rect x="${n*34+10}" y="${y}" width="22" height="${Math.abs(h)}" rx="3"/></g>`).join("")+'</svg><h1 class="name">FinSight</h1>';
 const enter=()=>{$("splash").style.opacity=0;setTimeout(()=>$("splash").remove(),500)};
 setTimeout(enter,3200);
