@@ -1,6 +1,20 @@
 const { test, expect } = require("@playwright/test");
 
 test.describe("FinSight browser smoke tests", () => {
+  test("shows the first-visit welcome and lets users skip it", async ({ page }) => {
+    await page.goto("/");
+    await page.waitForFunction(() => !document.querySelector("#splash"), null, { timeout: 8000 });
+    await expect(page.locator("#app")).toContainText("Your money, made clearer.");
+    await expect(page.getByRole("button", { name: "Show me around" })).toBeVisible();
+    await page.getByRole("button", { name: "Show me around" }).click();
+    await expect(page.locator("#app")).toContainText("Your money at a glance");
+    await expect(page.locator("#app")).toContainText("1 of 6");
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(page.locator("#app")).toContainText("Build money knowledge");
+    await page.getByRole("button", { name: "Skip tour" }).click();
+    await expect(page.locator("#app")).toContainText("Your money, made clearer.");
+  });
+
   test("loads the app and renders every main section", async ({ page }) => {
     const pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.message));
@@ -38,9 +52,9 @@ test.describe("FinSight browser smoke tests", () => {
 
     await page.locator('#nav button[aria-label="Learn"]').click();
     await expect(page.locator("#app")).toContainText("Learn money");
-    await expect(page.locator("#app")).toContainText("Finance lessons");
+    await expect(page.locator("#app")).toContainText("Start with finance lessons");
 
-    await page.getByRole("button", { name: /Finance lessons/ }).click();
+    await page.getByRole("button", { name: /Start with finance lessons/ }).click();
     await expect(page.locator("#app")).toContainText(/Finance basics|Level 1/);
 
     await page.locator('#nav button[aria-label="Play"]').click();
