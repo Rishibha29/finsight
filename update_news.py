@@ -50,7 +50,7 @@ def relevant_market_article(country, title, description):
     text = clean(f"{title} {description}").lower()
     if any(phrase in text for phrase in ADVICE_PHRASES):
         return False
-    return any(re.search(r"\\b" + re.escape(term) + r"\\b", text) for term in FINANCE_TERMS) or any(
+    return any(re.search(r"\b" + re.escape(term) + r"\b", text) for term in FINANCE_TERMS) or any(
         phrase in text for phrase in MARKET_CONTEXT
     )
 TIMEOUT = 20
