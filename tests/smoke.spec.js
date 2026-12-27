@@ -95,16 +95,27 @@ test.describe("FinSight browser smoke tests", () => {
 
     await theme.selectOption("plain");
     await expect(body).toHaveAttribute("data-theme", "plain");
-    const plain = await body.evaluate(el => getComputedStyle(el).backgroundColor);
+    const plain = await body.evaluate(el => ({
+      color: getComputedStyle(el).backgroundColor,
+      image: getComputedStyle(el).backgroundImage
+    }));
+    await expect(page.locator("#bg")).toBeHidden();
 
     await theme.selectOption("theme");
     await expect(body).toHaveAttribute("data-theme", "theme");
-    const themed = await body.evaluate(el => getComputedStyle(el).backgroundColor);
+    const themed = await body.evaluate(el => ({
+      color: getComputedStyle(el).backgroundColor,
+      image: getComputedStyle(el).backgroundImage
+    }));
+    await expect(page.locator("#bg")).toBeVisible();
+    expect(themed.image).not.toBe("none");
+    expect(plain.image).toBe("none");
 
     await theme.selectOption("dark");
     await expect(body).toHaveAttribute("data-theme", "dark");
     const dark = await body.evaluate(el => getComputedStyle(el).backgroundColor);
-    expect(new Set([plain, themed, dark]).size).toBe(3);
+    expect(dark).not.toBe(plain.color);
+    expect(dark).not.toBe(themed.color);
   });
 
   test("Play clearly separates quick quizzes from practice games", async ({ page }) => {
