@@ -34,6 +34,9 @@ jobs:
           assert update_news.relevant_market_article("USA", "Dow falls as bond yields rise", "")
           assert not update_news.relevant_market_article("USA", "Mansion sells with rooftop pickleball court", "")
           assert not update_news.relevant_market_article("India", "Top 5 stocks to buy today", "")
+          assert not update_news.relevant_market_article("India", "Taiwan's night markets blend food, shopping and everyday social life", "")
+          assert update_news.relevant_market_article("USA", "Markets fall after central bank decision", "")
+          assert not update_news.relevant_market_article("USA", "Top stocks to watch: analyst recommends three shares", "")
           print("News filter checks passed.")
           PY
       - name: Check learning and privacy safeguards
