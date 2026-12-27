@@ -324,6 +324,28 @@ function learn(){ctx=null;db.lessonDone=db.lessonDone||[];
   btn('<b>Your money check-up</b><small>Review your spending, savings, goals and upcoming bills.</small>',moneyCheckup,"learn-card");
 }
 function course(path="levels"){
+  const courseModules=COURSE.map(m=>[m[0],m[1],m[2].map(x=>x.slice())]);
+  if(k==="India"){
+    courseModules.push(["8 · India-specific money systems","Understand the savings, retirement, tax and protection systems used in India.",[
+      ["EPF and your UAN","Employees’ Provident Fund (EPF) is a retirement savings scheme for eligible employees. Your Universal Account Number (UAN) helps link your EPF accounts.","Check your EPF passbook and confirm contributions are recorded.","Find your UAN and explore the official EPFO member portal.","What does EPF mainly help eligible employees build?",["Retirement savings","A daily spending limit","A guaranteed stock return"],0,"EPF is a retirement savings scheme. Check current EPFO rules for eligibility and withdrawals."],
+      ["NPS and retirement planning","The National Pension System (NPS) is a regulated retirement savings system. Returns for market-linked options are not guaranteed.","Compare investment choices, charges, tax rules and withdrawal conditions before joining.","Read current PFRDA and NPS Trust information.","Are NPS investment returns guaranteed?",["Yes, always","No, returns depend on the chosen investment options","Only for every account"],1,"NPS returns are not guaranteed for market-linked options. Check current scheme rules."],
+      ["CIBIL and your credit report","CIBIL is one of India's credit information companies. Your credit report records borrowing and repayment information. A score alone does not guarantee a loan.","Review your report for accounts or payments you do not recognise.","Use the official TransUnion CIBIL process to access or dispute report details.","What should you do if a loan appears on your report that you never took?",["Ignore it","Raise a dispute with the credit bureau and lender","Apply for another loan"],1,"Dispute unfamiliar entries through official credit bureau and lender channels."],
+      ["India's income-tax regimes","India has different income-tax regimes. The better choice depends on your income, eligible deductions and current-year rules.","Compare the tax calculation under both regimes using the official Income Tax Department calculator.","Check the applicable financial year and current official guidance before filing.","Should you choose a tax regime only because a friend did?",["Yes","No; compare your own figures under current rules","Always choose the same regime"],1,"Your income and eligible deductions may differ. Compare using current official rules."],
+      ["DICGC deposit insurance","DICGC deposit insurance protects eligible deposits at insured banks up to the current limit, subject to rules. It does not cover every financial product.","Check whether your bank is insured and understand the limit and coverage rules.","Read current DICGC information before relying on deposit protection.","Does DICGC insurance cover shares and mutual funds?",["Yes","No; it covers eligible bank deposits","Only gold"],1,"DICGC protection applies to eligible bank deposits, not market investments."]
+    ]]);
+  } else {
+    const localLessons={
+      USA:["ACH transfers, debit cards and payment apps","A bank transfer can move money between accounts. Card and payment-app fees and protections vary by provider.","Check the provider's official help page before sending money.","Compare transfer timing and fees before choosing a payment method.","What should you check before sending a payment?",["Recipient details and fees","Only the app logo","A message from a stranger"],0,"Check the recipient, amount, fees and official payment flow."],
+      UK:["Faster Payments, Direct Debit and card payments","Faster Payments move money between UK bank accounts. Direct Debit lets an organisation collect an agreed payment. Fees and protections vary.","Check your bank statement for a Direct Debit and its reference.","Learn how to cancel or query a payment through your bank.","What is a Direct Debit?",["A payment collected with your permission under an agreement","A cash withdrawal","A credit score"],0,"A Direct Debit is an agreed way for an organisation to collect a payment."],
+      Japan:["Bank transfers, cashless payments and account safety","Japan uses bank transfers and a range of cashless payment services. Fees, limits and protections depend on the provider.","Check recipient details and fees before confirming a bank transfer.","Review your bank or payment provider's official safety guidance.","What should you check before confirming a transfer?",["Recipient details and fees","Only the colour of the app","A stranger's urgency"],0,"Confirm the recipient and amount using the provider's official payment process."]
+    };
+    const local=localLessons[k]||localLessons.USA;
+    courseModules[2]=["3 · Banking and payments","Understand the payment methods and account safety used in "+k+".",[
+      [local[0],local[1],local[2],local[3],local[4],local[5],local[6],local[7]],
+      ["Debit cards, credit cards and interest","A debit card generally uses money in your account. A credit card lets you borrow and repay under card terms. Fees and protections vary by provider.","Read your card statement and understand its payment date and interest.","Pay the full statement balance by the due date when possible.","What is usually the safest way to avoid purchase interest?",["Pay only the minimum","Pay the full statement balance by the due date","Ignore the due date"],1,"Paying the full statement balance by the due date generally avoids purchase interest, subject to terms."],
+      ["Credit history and borrowing decisions","Lenders may review your credit history, income and existing debt. Credit reporting systems differ by country.","Check your local credit report for unfamiliar accounts or errors.","Use the official credit-reporting service in your country.","Does a good credit history guarantee loan approval?",["Yes, always","No; lenders consider other factors too","Only for home loans"],1,"A credit history is one factor; lenders also consider affordability and their own criteria."]
+    ]];
+  }
   ctx=[learn];db.lessonDone=Array.isArray(db.lessonDone)?db.lessonDone:[];
   const levels=[
     {key:"one",title:"Level 1 · Finance basics",desc:"Start here if you are new to money. Learn about income, spending, saving and banking.",modules:[0,1,2]},
@@ -331,11 +353,11 @@ function course(path="levels"){
     {key:"three",title:"Level 3 · Advanced finance",desc:"Explore investment choices, compare risks and plan for long-term goals.",modules:[5,6]}
   ];
   const validIds=new Set();
-  COURSE.forEach((mod,mi)=>mod[2].forEach((lesson,li)=>validIds.add(mi+"-"+li)));
+  courseModules.forEach((mod,mi)=>mod[2].forEach((lesson,li)=>validIds.add(mi+"-"+li)));
   const doneIds=new Set(db.lessonDone.map(String).filter(id=>validIds.has(id)));
   const totalLessons=validIds.size,completedLessons=doneIds.size;
-  const countFor=l=>l.modules.reduce((n,mi)=>n+(COURSE[mi]?.[2]?.length||0),0);
-  const doneFor=l=>l.modules.reduce((n,mi)=>n+(COURSE[mi]?.[2]||[]).filter((lesson,li)=>doneIds.has(mi+"-"+li)).length,0);
+  const countFor=l=>l.modules.reduce((n,mi)=>n+(courseModules[mi]?.[2]?.length||0),0);
+  const doneFor=l=>l.modules.reduce((n,mi)=>n+(courseModules[mi]?.[2]||[]).filter((lesson,li)=>doneIds.has(mi+"-"+li)).length,0);
   if(path==="levels"){
     const pct=totalLessons?Math.round(completedLessons/totalLessons*100):0;
     show('<div class="hero"><h1>Finance lessons</h1><p>Three levels, from everyday money basics to advanced topics. Start at Level 1 if you are new. You can move ahead whenever you feel ready.</p></div><div class="box"><b>Your learning progress</b><div class="big">'+completedLessons+' / '+totalLessons+'</div><div style="height:9px;background:#00000018;border-radius:20px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+pct+'%;background:var(--b)"></div></div><small>lessons completed · Your progress is saved on this device.</small></div>');
@@ -348,7 +370,7 @@ function course(path="levels"){
     return;
   }
   const level=levels.find(l=>l.key===path)||levels[0];
-  const mods=level.modules.filter(mi=>COURSE[mi]).map(mi=>({mi,mod:COURSE[mi]}));
+  const mods=level.modules.filter(mi=>courseModules[mi]).map(mi=>({mi,mod:courseModules[mi]}));
   const total=countFor(level),done=doneFor(level),percent=total?Math.round(done/total*100):0;
   show('<div class="hero"><small>LEVEL '+(levels.indexOf(level)+1)+' OF 3</small><h1>'+level.title+'</h1><p>'+level.desc+'</p></div><div class="box"><b>Level progress</b><div class="big">'+done+' / '+total+'</div><div style="height:9px;background:#00000018;border-radius:20px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+percent+'%;background:var(--b)"></div></div><small>'+percent+'% complete · Lessons are saved on this device.</small></div>');
   mods.forEach(({mi,mod})=>{
