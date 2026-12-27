@@ -389,7 +389,7 @@ function course(path="levels"){
   const level=levels.find(l=>l.key===path)||levels[0];
   const mods=level.modules.filter(mi=>courseModules[mi]).map(mi=>({mi,mod:courseModules[mi]}));
   const total=countFor(level),done=doneFor(level),percent=total?Math.round(done/total*100):0;
-  show('<div class="hero"><small>LEVEL '+(levels.indexOf(level)+1)+' OF 3</small><h1>'+level.title+'</h1><p>'+level.desc+'</p></div><div class="box"><b>Level progress</b><div class="big">'+done+' / '+total+'</div><div style="height:9px;background:#00000018;border-radius:20px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+percent+'%;background:var(--b)"></div></div><small>'+percent+'% complete · Lessons are saved on this device.</small></div>');
+  show('<div class="hero"><small>LEVEL '+(levels.indexOf(level)+1)+' OF '+levels.length+'</small><h1>'+level.title+'</h1><p>'+level.desc+'</p></div><div class="box"><b>Level progress</b><div class="big">'+done+' / '+total+'</div><div style="height:9px;background:#00000018;border-radius:20px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+percent+'%;background:var(--b)"></div></div><small>'+percent+'% complete · Lessons are saved on this device.</small></div>');
   mods.forEach(({mi,mod})=>{
     const sectionName=mod[0].replace(/^\d+\s*[·.-]\s*/,"");
     app.insertAdjacentHTML("beforeend",'<h2>'+esc(sectionName)+'</h2><p>'+esc(mod[1])+'</p>');
