@@ -125,6 +125,34 @@ header select{background:#fff;border:1px solid #d9d6ce;color:#30343b;border-radi
 .welcome-progress{height:5px;border-radius:8px;background:#dfe5eb;overflow:hidden;margin:12px 0 18px}
 .welcome-progress span{display:block;height:100%;background:#426b8d;transition:width .2s}
 
+
+/* Dark appearance: keep every section readable without changing country themes. */
+body[data-theme="dark"]{background-color:#101418!important;color:#eef2f6!important;color-scheme:dark}
+body[data-theme="dark"] header select{background:#1b222b!important;color:#eef2f6!important;border-color:#465363}
+body[data-theme="dark"] #app .hero:not(.welcome-hero),
+body[data-theme="dark"] #app .box,
+body[data-theme="dark"] #app .learn-card,
+body[data-theme="dark"] #app .guide-step,
+body[data-theme="dark"] #app .welcome-step{background:#1b222b!important;color:#eef2f6!important;border-color:#354252!important;box-shadow:none}
+body[data-theme="dark"] #app .hero:not(.welcome-hero) *,
+body[data-theme="dark"] #app .box *,
+body[data-theme="dark"] #app .learn-card *,
+body[data-theme="dark"] #app .guide-step *,
+body[data-theme="dark"] #app .welcome-step *,
+body[data-theme="dark"] #app>h2{color:#eef2f6!important}
+body[data-theme="dark"] #app .big,
+body[data-theme="dark"] #app .up{color:#62d6a5!important}
+body[data-theme="dark"] #app .dn{color:#ff9292!important}
+body[data-theme="dark"] #app button:not(nav button){background:#26313d;color:#eef2f6;border:1px solid #3a4858}
+body[data-theme="dark"] #app button.main{background:var(--a)!important;color:#fff!important;border:0}
+body[data-theme="dark"] #app button.main *{color:#fff!important}
+body[data-theme="dark"] #app input,
+body[data-theme="dark"] #app select{background:#151c24!important;color:#eef2f6!important;border-color:#465363}
+body[data-theme="dark"] nav{background:#151c24!important;color:#eef2f6}
+body[data-theme="dark"] nav button{color:#eef2f6!important}
+body[data-theme="dark"] .welcome-hero{color:#fff!important}
+body[data-theme="dark"] .welcome-hero *{color:#fff!important}
+
 </style>
 </head>
 <body>
@@ -188,7 +216,7 @@ function theme(){const s=document.documentElement.style,[bg,card,a,b,art]=c.t;s.
   if(dk){s.setProperty("--bg","#101418");s.setProperty("--card","#1b222b")}
   s.setProperty("--ink",dk?"#eef2f6":"#2b2620");s.colorScheme=dk?"dark":"light";
   const pic=`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><g fill="${a}" stroke="${a}" opacity=".13"><path d="M25 20v60M50 5v60M75 30v50"/><rect x="19" y="35" width="12" height="28"/><rect x="44" y="18" width="12" height="32"/><rect x="69" y="45" width="12" height="20"/><path d="M5 140l35-25 25 12 45-40" fill="none" stroke-width="3"/><text x="100" y="60" font-size="44">${c.m}</text></g></svg>`;
-  document.body.style.backgroundImage=m==="theme"?`url("data:image/svg+xml,${encodeURIComponent(pic)}")`:"none";document.getElementById("bg").style.display=m==="theme"?"block":"none"}
+  document.body.style.backgroundColor=dk?"#101418":bg;document.documentElement.style.backgroundColor=dk?"#101418":bg;document.body.style.backgroundImage=m==="theme"?`url("data:image/svg+xml,${encodeURIComponent(pic)}")`:"none";document.getElementById("bg").style.display=m==="theme"?"block":"none"}
 function guide(){
   show(`<div class="hero"><h1>Before you risk real money</h1>Explore common money traps and how to avoid them.</div><h2>Money traps</h2>`);
   [["“Guaranteed returns”","Walk away. Market returns are never guaranteed."],["Tips from strangers or group chats","Check who benefits. Pump-and-dump schemes push a price up, then sell to latecomers."],["Someone asks for your OTP or password","Never share it, whoever they say they are."],["Borrowing to invest","A fall can leave you owing money. Avoid it as a beginner."],["Futures, options and leverage","Losses can be fast and large. Learn thoroughly before touching them."],["“Buy now or miss out”","Urgency is a sales tactic. Wait a day."]].forEach(([t,d])=>btn(`<b>⚠️ ${t}</b>`,e=>{const b=e.currentTarget;b.innerHTML=`<b>⚠️ ${t}</b>${d}`}));
