@@ -90,7 +90,28 @@ nav button span{font-size:1.35rem}
 @media(hover:none){
   button:hover{transform:none}
 }
-button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--a);outline-offset:3px}</style>
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+/* Calm, consistent learning and onboarding experience */
+body{background-color:#f6f5f1;background-image:none!important;color:#252a31}
+:root{--ink:#252a31}
+header{padding-top:14px;padding-bottom:10px}
+header select{background:#fff;border:1px solid #d9d6ce;color:#30343b;border-radius:12px;padding:9px 12px;box-shadow:none}
+.hero{background:#fff;color:#252a31;border:1px solid #e8e5de;border-radius:20px;padding:22px;box-shadow:0 4px 18px #252a3108}
+.hero h1{color:#202631}
+#app>h2{margin:24px 2px 10px;font-size:1.05rem;color:#313943}
+#app .learn-intro{margin:8px 0 18px;color:#626b75}
+#app .learn-feature{background:#273c53;color:#fff;border:0;border-radius:18px;padding:18px;margin:12px 0;box-shadow:none;text-align:left}
+#app .learn-feature b{display:block;color:#fff;font-size:1.08rem;margin-bottom:5px}
+#app .learn-feature small{display:block;color:#e3eaf1;font-size:.88rem;line-height:1.45}
+#app .learn-card{background:#fff;color:#303740;border:1px solid #e6e3dc;border-radius:15px;padding:15px 16px;margin:9px 0;box-shadow:0 2px 8px #20263108;text-align:left}
+#app .learn-card b{display:block;color:#303f50;font-size:1rem;margin-bottom:3px}
+#app .learn-card small{display:block;color:#66717c;font-size:.86rem;line-height:1.45}
+#app .learn-feature:focus-visible,#app .learn-card:focus-visible{outline:3px solid #4779a8;outline-offset:3px}
+#app .guide-step{background:#fff;border:1px solid #e6e3dc;border-radius:15px;padding:15px;margin:10px 0}
+#app .guide-step h2{font-size:1rem;margin:0 0 5px;color:#34475b}
+#app .guide-step p{margin:0;color:#626b75}
+#app .guide-number{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#eaf0f5;color:#29445e;font-weight:800;margin-right:8px}
+</style>
 </head>
 <body>
 <div id="bg" aria-hidden="true"></div><div id="splash"></div><header><select id="sel" aria-label="Country"></select> <select id="bgs" aria-label="Background" style="float:right"><option value="theme">Themed background</option><option value="plain">Plain</option><option value="dark">Dark</option></select></header>
@@ -210,12 +231,13 @@ const COURSE=[
 ];
 const COURSE_EXAMPLES=["Start with one small habit: write down every expense for seven days.","Keep emergency savings separate from money meant for long-term investing.","A low EMI does not automatically mean a cheap loan.","A diversified investment can still fall when markets fall.","Review goals when your income, costs or responsibilities change."];
 function learn(){ctx=null;db.lessonDone=db.lessonDone||[];
-  show('<div class="hero"><h1>Learn money</h1>Build your money knowledge with simple lessons, from the basics to advanced topics.</div>');
-  btn("<b>📚 Finance lessons</b>Three clear levels: Finance basics, Beyond the basics and Advanced finance.",()=>course("levels"),"main");
-  btn("<b>📖 Financial glossary</b>Plain-language meanings for common money terms.",glossary);
-  btn("<b>🧮 Money tools</b>Budget, emergency savings, loan payment and money-growth calculators.",moneyTools);
-  btn("<b>🛡️ Money traps</b>"+Object.values(W).flat().length+" red flags and what to do",warn);
-  btn("<b>🛟 If something goes wrong</b>Steps to take right away",help);
+  show('<div class="hero"><h1>Learn money</h1><p class="learn-intro">Build everyday money skills at your own pace. Start with the basics or open a tool when you need it.</p></div>');
+  btn('<b>Start with finance lessons</b><small>Follow three clear levels, from everyday money basics to more advanced topics. Your progress is saved as you learn.</small>',()=>course("levels"),"learn-feature");
+  app.insertAdjacentHTML("beforeend",'<h2>Explore by need</h2>');
+  btn('<b>Money glossary</b><small>Understand common money words in plain language.</small>',glossary,"learn-card");
+  btn('<b>Money calculators</b><small>Plan a budget, estimate a loan payment or set an emergency savings target.</small>',moneyTools,"learn-card");
+  btn('<b>Spot money traps</b><small>Learn the warning signs of scams, risky choices and common mistakes.</small>',warn,"learn-card");
+  btn('<b>When something goes wrong</b><small>Find practical first steps for common money problems.</small>',help,"learn-card");
 }
 function course(path="levels"){
   ctx=[learn];db.lessonDone=Array.isArray(db.lessonDone)?db.lessonDone:[];
@@ -625,12 +647,20 @@ function restoreMyData(file){if(!file)return;if(file.size>5*1024*1024){alert("Th
 function clearMyData(){if(!confirm("This permanently clears all FinSight data saved in this browser, including your display name, expenses, goals, learning progress, practice portfolio and settings. Your cloud copy, if any, will not be changed. Download a backup first if you may need it. Continue?"))return;clearTimeout(cloudTimer);cloudReady=false;cloudDirty=false;db={days:[],games:0,name:"",pf:{start:today(),skip:0,cash:10000,h:{}}};try{localStorage.setItem("mq2",JSON.stringify(db))}catch(e){}cloudNote(cloudUser?"Browser data cleared. Your cloud copy is unchanged. Sign out and back in to load it again.":"Browser data cleared.");account()}
 function privacyPolicy(){ctx=[account];show('<div class="hero"><h1>Privacy policy</h1><p>Last updated: 27 December 2026</p>FinSight is designed to work without an account. You decide what information to enter and whether to turn on cloud saving.</div><div class="box"><h2>Information saved on your device</h2><p>FinSight saves the details you enter, such as expenses, income, savings goals, learning progress, settings and practice-game progress, in your browser storage. This information stays on this device unless you choose to upload it or share a backup file.</p><p>Clearing browser data or changing devices can remove the local copy. Download a backup if you want to keep it.</p></div><div class="box"><h2>Optional account and cloud saving</h2><p>If you create an account, FinSight uses your email address to sign you in. A display name is optional. FinSight does not ask for your date of birth, phone number, bank login or card details.</p><p>Cloud saving is optional. Your FinSight records are sent to Supabase only after you sign in and choose to upload or turn on cloud saving. When enabled, later changes may sync to that account.</p><p>You can delete the cloud copy from the Account page. This removes the saved FinSight records from cloud storage but does not close the sign-in account or remove its email address. Signing out does not delete either copy.</p></div><div class="box"><h2>Backups</h2><p>A backup file can contain the information saved in FinSight, including money records. Keep it private and store it somewhere secure. Anyone with the file may be able to read its contents.</p></div><div class="box"><h2>How information is used</h2><p>Information you enter is used to show your own budgets, reports, goals, learning progress and practice results. FinSight does not sell personal financial data. This version does not use advertising or analytics trackers.</p><p>News articles and other external links open services outside FinSight. Those services have their own privacy practices.</p></div><div class="box"><h2>Your choices and limits</h2><p>You can use FinSight without creating an account, avoid entering personal details, download a backup, clear local data, or delete your cloud copy while signed in. You can close your sign-in account from the Account page after confirming your password. This removes the sign-in account and its cloud copy; information saved only on this device remains here.</p><p>FinSight is an evolving project. This policy should be reviewed before a public launch and updated if the way data is handled changes.</p></div>');btn("Back to Account",account)}
 function termsOfUse(){ctx=[account];show('<div class="hero"><h1>Terms of use</h1><p>Last updated: 27 December 2026</p>These terms explain the limits of FinSight in plain language.</div><div class="box"><h2>Learning, not personal financial advice</h2><p>FinSight provides general money education, calculators and tracking tools. It does not know your full circumstances and does not provide personal financial, investment, tax or legal advice. Check important decisions with a qualified professional.</p></div><div class="box"><h2>Practice features</h2><p>The practice market uses fictional companies, simulated prices and practice money. It is not connected to a real exchange and does not place trades. Results in games are not a guide to future investment results.</p></div><div class="box"><h2>Calculators and information</h2><p>Calculator results are estimates based on the numbers and assumptions you enter. Actual interest, fees, taxes, prices and returns may be different. Investment returns can be negative and are never guaranteed.</p><p>News headlines and external links may be delayed, incomplete or changed by their publishers. Check original sources before acting on information.</p></div><div class="box"><h2>Your information and responsibility</h2><p>You are responsible for keeping your device and downloaded backups secure, checking entries for mistakes and deciding whether to enable cloud saving. Do not enter bank passwords, card details or other highly sensitive information.</p></div><div class="box"><h2>Availability and changes</h2><p>FinSight is provided as an evolving tool. Features may change, be unavailable or contain errors. Keep your own backup of important records and do not rely on FinSight as your only financial record.</p></div>');btn("Back to Account",account)}
+function appGuide(){
+  ctx=[account,appGuide];
+  show('<div class="hero"><h1>How FinSight works</h1><p>FinSight helps you understand your money, practise everyday decisions and keep track of the things you want to improve. You choose what to enter and what to use.</p></div><div class="guide-step"><h2><span class="guide-number">1</span>Understand your money</h2><p>Use Spend to record income and expenses. FinSight can show what is going out, what may be left and where your spending is going.</p></div><div class="guide-step"><h2><span class="guide-number">2</span>Make a simple plan</h2><p>Set savings goals, plan a budget, track bills and compare what you own with what you owe. Small updates help you see changes over time.</p></div><div class="guide-step"><h2><span class="guide-number">3</span>Learn before making decisions</h2><p>Use lessons, the glossary and calculators to understand money topics. You can learn in short sessions whenever a question comes up.</p></div><div class="guide-step"><h2><span class="guide-number">4</span>Practise without risking real money</h2><p>Play includes pretend money choices and a simulated market with fictional companies. No real shares are bought or sold.</p></div><div class="guide-step"><h2><span class="guide-number">5</span>Build a useful routine</h2><p>Once a week, review your spending and bills. Once a month, update your goals and net worth. Use News to understand what is happening, not as a reason to rush into a trade.</p></div><div class="guide-step"><h2>What can change in your day-to-day life?</h2><p>You may notice subscriptions you no longer use, prepare for a bill before it is due, build an emergency fund little by little, or feel more confident spotting a scam. FinSight does not move your money or make decisions for you; it helps you make more informed ones.</p></div><div class="guide-step"><h2>Your privacy stays in your hands</h2><p>Your information is saved on this device. Cloud saving is optional and only starts if you sign in and choose to turn it on. You do not need to connect a bank account to use FinSight.</p></div>');
+  btn("Open my spending",()=>tab("spend"),"main");
+  btn("Explore learning",()=>tab("learn"));
+  btn("Back to Account",account);
+}
 function account(){ctx=null;
   const week=[6,5,4,3,2,1,0].map(o=>db.days.includes(key(o))?"🔥":"⚪").join(" ");
   show('<div class="hero"><h1>'+(db.name?esc(db.name):"My account")+'</h1><div class="big" style="color:#fff">🔥 '+streak()+'</div>day streak</div><div class="box">Last 7 days (today on the right)<h2>'+week+'</h2>Games finished: '+db.games+'<br>Days learned: '+db.days.length+'</div>');
   cloudPanel();
   if(!window.__finSightCloudChecked){window.__finSightCloudChecked=true;initCloud()}
   btn("Set display name (optional)",editProfile);
+  btn("How FinSight works",appGuide,"main");
   app.insertAdjacentHTML("beforeend",'<div class="box"><h2>Your data and privacy</h2><p>Your data is saved on this device. If you sign in and choose to upload it, FinSight can also save it to your account so you can access it on another device.</p><p>FinSight does not ask for your date of birth, phone number, bank login or card details. There are no advertising or analytics trackers in this version.</p><p>Cloud saving is optional. Your data is uploaded only after you sign in and choose to save it to your account. You can delete the cloud copy while signed in; this does not delete your sign-in account or the copy on this device. Keep a backup of important records; cloud saving does not replace your downloadable backup.</p></div>');
   app.insertAdjacentHTML("beforeend",'<div class="box"><h2>Back up or restore your data</h2><p>Download a copy before changing browsers or devices. To bring your data back, choose a FinSight backup file you downloaded earlier. Restoring replaces the data currently saved here.</p><small>Backups may contain your profile and money records. Keep the file somewhere private.</small></div>');
   btn("Download my FinSight backup",exportMyData,"main");
