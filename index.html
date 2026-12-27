@@ -366,6 +366,7 @@ function course(path="levels"){
     {key:"two",title:"Level 2 · Beyond the basics",desc:"Build on what you know. Learn to protect your money and understand how investing works.",modules:[3,4]},
     {key:"three",title:"Level 3 · Advanced finance",desc:"Explore investment choices, compare risks and plan for long-term goals.",modules:[5,6]}
   ];
+  if(k==="India")levels.push({key:"four",title:"Level 4 · India-specific money systems",desc:"Learn about EPF, NPS, CIBIL, income-tax regimes and deposit insurance.",modules:[7]});
   const validIds=new Set();
   courseModules.forEach((mod,mi)=>mod[2].forEach((lesson,li)=>validIds.add(mi+"-"+li)));
   const doneIds=new Set(db.lessonDone.map(String).filter(id=>validIds.has(id)));
