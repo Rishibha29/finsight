@@ -69,4 +69,38 @@ test.describe("FinSight money workflows", () => {
     await page.getByRole("button", { name: "Open my savings goals" }).click();
     await expect(page.locator("#app")).toContainText("Emergency fund test");
   });
+
+  test("deleting a USA goal keeps the India goal", async ({ page }) => {
+    await openSpend(page);
+    await page.getByRole("button", { name: "Open my savings goals" }).click();
+    await page.locator("#goalName").fill("India laptop");
+    await page.locator("#goalTarget").fill("60000");
+    await page.getByRole("button", { name: "Create savings goal" }).click();
+    await page.locator("#sel").selectOption("USA");
+    await page.getByRole("button", { name: "Open my savings goals" }).click();
+    await page.locator("#goalName").fill("US car");
+    await page.locator("#goalTarget").fill("30000");
+    await page.getByRole("button", { name: "Create savings goal" }).click();
+    page.once("dialog", dialog => dialog.accept());
+    await page.getByRole("button", { name: "Delete goal" }).click();
+    const goals = await page.evaluate(() => JSON.parse(localStorage.getItem("mq2")).goals);
+    expect(goals.map(goal => [goal.name, goal.k])).toEqual([["India laptop", "India"]]);
+  });
+
+  test("resuming a repeating expense in a later month starts from that month", async ({ page }) => {
+    await page.clock.install({ time: new Date("2027-05-15T12:00:00") });
+    await openSpend(page);
+    await addExpense(page, "Gym later month", 1000, true);
+    await page.locator('[data-repeat-toggle]').filter({ hasText: "Pause" }).click();
+    await page.evaluate(() => {
+      const data = JSON.parse(localStorage.getItem("mq2"));
+      data.recurring[0].lastMonth = "2027-01";
+      data.recurring[0].created = "2027-01";
+      localStorage.setItem("mq2", JSON.stringify(data));
+    });
+    await page.locator('[data-repeat-toggle]').filter({ hasText: "Resume" }).click();
+    const data = await page.evaluate(() => JSON.parse(localStorage.getItem("mq2")));
+    expect(data.recurring[0].lastMonth).toBe("2027-05");
+    expect(data.ex.filter(entry => entry.recurringId === data.recurring[0].id && entry.m >= "2027-02" && entry.m <= "2027-04")).toHaveLength(0);
+  });
 });
