@@ -1,0 +1,14 @@
+{
+  "name": "finsight",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Beginner-friendly money learning and tracking app",
+  "scripts": {
+    "start": "http-server . -p 4173 -c-1",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "http-server": "^14.1.1"
+  }
+}
