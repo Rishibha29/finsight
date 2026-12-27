@@ -36,6 +36,36 @@ jobs:
           assert not update_news.relevant_market_article("India", "Top 5 stocks to buy today", "")
           print("News filter checks passed.")
           PY
+      - name: Check learning and privacy safeguards
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          course_start = html.index("const COURSE=") + len("const COURSE=")
+          course_end = html.index("\\n];", course_start)
+          course = html[course_start:course_end]
+          lessons = re.findall(
+              r'^\\s*\\["[^"\\n]*",\\s*"[^"\\n]*",\\s*"[^"\\n]*",\\s*"[^"\\n]*",\\s*"[^"\\n]*",\\s*\\[',
+              course,
+              re.M,
+          )
+          assert len(lessons) == 21, f"Expected 21 lessons with questions, found {len(lessons)}"
+          required = [
+              "async function cloudDeleteCopy()",
+              "async function cloudDeleteAccount()",
+              'functions.invoke("delete-finsight-account")',
+              "function privacyPolicy()",
+              "function termsOfUse()",
+              'payload.format!=="FinSight backup"',
+              'rate=Math.max(-99,Math.min(100,Number($("cr").value)||0))/1200',
+              'aria-current',
+          ]
+          for item in required:
+              assert item in html, f"Missing required safeguard: {item}"
+          print("Learning, privacy, backup and accessibility checks passed.")
+          PY
       - name: Check inline JavaScript syntax
         run: |
           python - <<'PY'
