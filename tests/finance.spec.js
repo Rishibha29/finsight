@@ -39,7 +39,7 @@ test.describe("FinSight money workflows", () => {
   test("pausing and resuming a repeating expense does not create paused months", async ({ page }) => {
     await openSpend(page);
     await addExpense(page, "Gym", 1000, true);
-    const currentMonth = new Date().toISOString().slice(0, 7);
+    const currentMonth = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; });
 
     const pause = page.locator('[data-repeat-toggle]').filter({ hasText: "Pause" });
     await expect(pause).toBeVisible();
@@ -63,8 +63,10 @@ test.describe("FinSight money workflows", () => {
     await expect(page.locator("#app").locator("details").filter({ hasText: "Add money" }).first()).not.toHaveAttribute("open", "");
 
     await page.locator("#sel").selectOption("USA");
+    await page.getByRole("button", { name: "Open my savings goals" }).click();
     await expect(page.locator("#app")).not.toContainText("Emergency fund test");
     await page.locator("#sel").selectOption("India");
+    await page.getByRole("button", { name: "Open my savings goals" }).click();
     await expect(page.locator("#app")).toContainText("Emergency fund test");
   });
 });
