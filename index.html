@@ -125,6 +125,38 @@ header select{background:#fff;border:1px solid #d9d6ce;color:#30343b;border-radi
 .welcome-actions button{flex:1;min-width:145px}
 .welcome-progress{height:5px;border-radius:8px;background:#dfe5eb;overflow:hidden;margin:12px 0 18px}
 .welcome-progress span{display:block;height:100%;background:#426b8d;transition:width .2s}
+
+/* Real, complete appearance themes */
+body{background-color:var(--page-bg)!important;background-image:none!important;color:var(--page-ink)!important;transition:background-color .25s,color .25s}
+body[data-theme="theme"]{--page-bg:#f3eee5;--page-ink:#262b32;--surface:#fffdf9;--surface-2:#f8f2e8;--line:#e6ddcf;--muted:#69717a;--shadow:0 8px 24px #4c392012}
+body[data-theme="plain"]{--page-bg:#f5f6f7;--page-ink:#292e35;--surface:#fff;--surface-2:#f7f8f9;--line:#e5e7eb;--muted:#68717c;--shadow:none}
+body[data-theme="dark"]{--page-bg:#10151c;--page-ink:#edf1f6;--surface:#1a222c;--surface-2:#222d39;--line:#34404d;--muted:#aab5c2;--shadow:0 8px 24px #0005;color-scheme:dark}
+body[data-theme] #app{color:var(--page-ink)}
+body[data-theme] .hero,body[data-theme] .box,body[data-theme] .learn-card,body[data-theme] .guide-step,body[data-theme] .welcome-step,body[data-theme] .news-status,body[data-theme] .news-card{background:var(--surface)!important;color:var(--page-ink)!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important}
+body[data-theme] .hero h1,body[data-theme] .box h2,body[data-theme] .guide-step h2,body[data-theme] .welcome-step h2{color:var(--page-ink)}
+body[data-theme] p,body[data-theme] small,body[data-theme] .learn-card small,body[data-theme] .guide-step p,body[data-theme] .welcome-step p{color:var(--muted)}
+body[data-theme] header select{background:var(--surface)!important;color:var(--page-ink)!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)}
+body[data-theme] .learn-feature{background:#273c53!important;color:#fff!important}
+body[data-theme] .learn-feature b,body[data-theme] .learn-feature small{color:#fff!important}
+body[data-theme] nav{background:var(--surface)!important;border-top:1px solid var(--line)!important;box-shadow:0 -8px 24px #0000000d}
+body[data-theme] nav button{background:transparent!important;color:var(--muted)!important}
+body[data-theme] nav button.on{color:var(--a)!important}
+body[data-theme] input,body[data-theme] textarea,body[data-theme] select{background:var(--surface)!important;color:var(--page-ink)!important;border-color:var(--line)!important}
+body[data-theme] .game-card{background:var(--surface)!important;color:var(--page-ink)!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important}
+body[data-theme] .game-card b{color:var(--page-ink)!important}
+body[data-theme] .game-card small{color:var(--muted)!important}
+body[data-theme="theme"] .hero{background:linear-gradient(145deg,#fffdf9,#f8f0e3)!important}
+body[data-theme="theme"] .game-card{border-radius:17px!important}
+body[data-theme="plain"] .hero,body[data-theme="plain"] .box{border-radius:12px!important}
+body[data-theme="dark"] .learn-feature{background:#263c52!important}
+body[data-theme="dark"] .welcome-hero{background:linear-gradient(145deg,#1e354a,#294b63)!important}
+.play-note{margin-top:14px;padding:10px 12px;border-radius:12px;background:#ffffff20;font-size:.86rem}
+.play-section-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:24px 2px 4px;color:var(--page-ink)}
+.play-section-title small{font-size:.76rem;font-weight:600;color:var(--muted)}
+.play-section-copy{margin:0 2px 10px;color:var(--muted);font-size:.88rem}
+.quiz-card{border-left:4px solid var(--a)!important}
+body[data-theme="dark"] .play-note{background:#ffffff12;color:#e8eef5}
+
 </style>
 </head>
 <body>
@@ -184,7 +216,7 @@ function bar(){
 }
 function show(h){paint=null;app.innerHTML=h;bar();scrollTo(0,0)}
 function btn(h,fn,cls){const b=document.createElement("button");b.innerHTML=h;b.className=cls||"";b.onclick=fn;app.append(b);return b}
-function theme(){const s=document.documentElement.style,[bg,card,a,b,art]=c.t;s.setProperty("--bg",bg);s.setProperty("--card",card);s.setProperty("--a",a);s.setProperty("--b",b);s.setProperty("--art",`linear-gradient(135deg,${art})`);s.setProperty("--pat",X[k].pat);const m=db.bg||"theme",dk=m==="dark";
+function theme(){const s=document.documentElement.style,[bg,card,a,b,art]=c.t;s.setProperty("--bg",bg);s.setProperty("--card",card);s.setProperty("--a",a);s.setProperty("--b",b);s.setProperty("--art",`linear-gradient(135deg,${art})`);s.setProperty("--pat",X[k].pat);const m=db.bg||"theme",dk=m==="dark";document.body.dataset.theme=m;
   if(dk){s.setProperty("--bg","#101418");s.setProperty("--card","#1b222b")}
   s.setProperty("--ink",dk?"#eef2f6":"#2b2620");s.colorScheme=dk?"dark":"light";
   const pic=`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><g fill="${a}" stroke="${a}" opacity=".13"><path d="M25 20v60M50 5v60M75 30v50"/><rect x="19" y="35" width="12" height="28"/><rect x="44" y="18" width="12" height="32"/><rect x="69" y="45" width="12" height="20"/><path d="M5 140l35-25 25 12 45-40" fill="none" stroke-width="3"/><text x="100" y="60" font-size="44">${c.m}</text></g></svg>`;
@@ -557,21 +589,33 @@ function reader(n=0,sc=0){ctx=[play,()=>reader()];
   pick(o,3).forEach(t=>btn(t,()=>{const ok=t===o[0];ok?YES():NO();show(`<div class="box">${candles(a,"live")}<h2>${ok?"Correct":"Not quite"}</h2>${o[0]}</div>`);btn("Continue",()=>reader(n+1,sc+ok),"main")}));
 }
 function play(){ctx=null;
-  show('<div class="hero"><h1>Play with money ideas</h1><p>Quick challenges. Real-life choices. Learn something useful in a few minutes.</p><small>Pick any game — no experience needed.</small></div><div class="game-grid" id="gameGrid"></div>');
-  const grid=$("gameGrid");
+  show('<div class="hero"><small>LEARN BY DOING</small><h1>Play with money ideas</h1><p>Short quizzes and hands-on challenges. Make choices, see what happens and learn without risking real money.</p><div class="play-note">✓ Every activity uses practice examples — no real money involved.</div></div><h2 class="play-section-title">Quick quizzes <small>3 questions each</small></h2><p class="play-section-copy">Test everyday money decisions and get a simple explanation after each answer.</p><div class="game-grid" id="quizGrid"></div><h2 class="play-section-title">Practice games</h2><p class="play-section-copy">Explore money habits, saving and how markets move.</p><div class="game-grid" id="gameGrid"></div>');
+  const quizzes=[
+    ["⚡","Budget sprint","Plan a month and handle surprise costs.","budget"],
+    ["🚨","Scam radar","Spot suspicious calls, links and payment requests.","scam"],
+    ["💳","Credit score moves","Learn which habits help your credit history.","credit"],
+    ["🛡️","Cover or risk?","Choose what deserves financial protection.","cover"]
+  ];
   const games=[
     ["🕯️","Candle reader","Read simple share-price charts.","reader"],
     ["💼","Practice market","Build a pretend share portfolio.","market"],
     ["💸","Salary day","Make your pay last until next payday.","life"],
     ["⏳","Money time machine","See how saving and time work together.","machine"],
     ["🎭","Money moments","Make smart choices in everyday situations.","moneyCases"],
-    ["🕵️","Myth buster","Separate money facts from common myths.","myth"],
-    ["⚡","Budget sprint","Make a monthly plan before the money runs out.","budgetSprint"],
-    ["🚨","Scam radar","Spot warning signs before money leaves your account.","scamRadar"],
-    ["💳","Credit score moves","Learn what helps or hurts your credit history.","creditMoves"],
-    ["🛡️","Cover or risk?","Decide what needs protection and what can wait.","coverChoices"]
+    ["🕵️","Myth buster","Separate money facts from common myths.","myth"]
   ];
-  games.forEach(([ico,title,desc,action])=>{const b=document.createElement("button");b.className="game-card";b.innerHTML='<span class="game-icon">'+ico+'</span><span><b>'+title+'</b><small>'+desc+'</small></span><span class="game-arrow">→</span>';b.onclick=()=>({reader:()=>reader(),market:()=>market(),life:()=>life(),machine:()=>machine(),moneyCases:()=>moneyCases(),myth:()=>myth(0,0),budgetSprint:()=>quickGame("budget"),scamRadar:()=>quickGame("scam"),creditMoves:()=>quickGame("credit"),coverChoices:()=>quickGame("cover")}[action])();grid.append(b)});
+  const launch={
+    budget:()=>quickGame("budget"),scam:()=>quickGame("scam"),credit:()=>quickGame("credit"),cover:()=>quickGame("cover"),
+    reader:()=>reader(),market:()=>market(),life:()=>life(),machine:()=>machine(),moneyCases:()=>moneyCases(),myth:()=>myth(0,0)
+  };
+  function addCards(items,target,quiz=false){
+    items.forEach(([ico,title,desc,action])=>{
+      const b=document.createElement("button");b.className="game-card"+(quiz?" quiz-card":"");
+      b.innerHTML='<span class="game-icon">'+ico+'</span><span><b>'+title+'</b><small>'+desc+'</small></span><span class="game-arrow" aria-hidden="true">→</span>';
+      b.onclick=launch[action];target.append(b);
+    });
+  }
+  addCards(quizzes,$("quizGrid"),true);addCards(games,$("gameGrid"));
 }
 function quickGame(type){
   const sets={
