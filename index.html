@@ -340,6 +340,7 @@ function learn(){ctx=null;db.lessonDone=db.lessonDone||[];
   btn('<b>Your money check-up</b><small>Review your spending, savings, goals and upcoming bills.</small>',moneyCheckup,"learn-card");
 }
 function course(path="levels"){
+  ctx=path==="levels"?[learn,()=>course("levels")]:[()=>course("levels"),()=>course(path)];
   const courseModules=COURSE.map(m=>[m[0],m[1],m[2].map(x=>x.slice())]);
   if(k!=="India"){const localize=v=>Array.isArray(v)?v.map(localize):typeof v==="string"?v.replace(/₹/g,c.m):v;for(let i=0;i<courseModules.length;i++)courseModules[i]=localize(courseModules[i])}
   if(k==="India"){
@@ -419,9 +420,9 @@ function warn(){ctx=[learn];
 function help(){ctx=[learn];
   show("<h2>If something goes wrong</h2>"+H.map(([t,m,d])=>`<div class="box"><b>${t}</b><br>${m?m[k]:d}</div>`).join("")+`<p>Save screenshots, transaction IDs and complaint numbers.</p>`);
 }
-function spend(){ctx=null;editingExpenseIndex=null;
+function spend(){ctx=[home,spend];editingExpenseIndex=null;
   db.ex=db.ex||[];db.inc=db.inc||{};db.goals=db.goals||[];
-  db.recurring=db.recurring||[];const month=key().slice(0,7);db.recurring.filter(r=>r.k===k&&r.active).forEach(r=>{let cursor=r.lastMonth||r.created||month;if(cursor>=month)return;while(cursor<month){const parts=cursor.split("-").map(Number);parts[1]++;if(parts[1]>12){parts[0]++;parts[1]=1}cursor=parts[0]+"-"+String(parts[1]).padStart(2,"0");if(cursor>month)break;const year=Number(cursor.slice(0,4)),monthNumber=Number(cursor.slice(5,7)),lastDay=new Date(year,monthNumber,0).getDate(),day=Math.min(Number(r.day)||1,lastDay),date=cursor+"-"+String(day).padStart(2,"0");if(!db.ex.some(e=>e.recurringId===r.id&&e.m===cursor))db.ex.push({m:cursor,d:date,k,a:Number(r.a),n:r.n,c:r.c,w:r.w,recurringId:r.id})}r.lastMonth=month});save();const mine=db.ex.filter(e=>e.m===month&&e.k===k),total=mine.reduce((a,e)=>a+Number(e.a||0),0),income=Number(db.inc[k]||0);
+  ensureRecurringExpenses();const month=key().slice(0,7);const mine=db.ex.filter(e=>e.m===month&&e.k===k),total=mine.reduce((a,e)=>a+Number(e.a||0),0),income=Number(db.inc[k]||0);
   const wants=mine.filter(e=>e.w===1||e.w===true),needs=mine.filter(e=>!(e.w===1||e.w===true));
   const wantTotal=wants.reduce((a,e)=>a+Number(e.a||0),0),needTotal=needs.reduce((a,e)=>a+Number(e.a||0),0),left=income-total;
   const by={};mine.forEach(e=>by[e.c||"Other"]=(by[e.c||"Other"]||0)+Number(e.a||0));
@@ -452,10 +453,10 @@ function spend(){ctx=null;editingExpenseIndex=null;
   const billsButton=btn("Open bill reminders",billTracker);billsButton.dataset.spendSection="overview";
   const goalsButton=btn("Open my savings goals",savingsGoals);goalsButton.dataset.spendSection="overview";
   const calendarButton=btn("Open financial calendar",financialCalendar,"main");calendarButton.dataset.spendSection="overview";
-  const spendBoxes=[...app.querySelectorAll(".box")];[0,2,3,6].forEach(i=>{if(spendBoxes[i])spendBoxes[i].dataset.spendSection="overview"});$("expenseEntry").dataset.spendSection="add";$("spendBudgets").dataset.spendSection="budgets";$("spendHistory").dataset.spendSection="history";if(budgetSaveButton)budgetSaveButton.dataset.spendSection="budgets";const csvButton=[...app.querySelectorAll("button")].find(x=>x.textContent.includes("Export expense history"));if(csvButton)csvButton.dataset.spendSection="history";const hero=app.querySelector(".hero");hero.insertAdjacentHTML("afterend",'<div class="spend-tabs" role="tablist" aria-label="Spend sections"><button type="button" data-view="overview" aria-selected="true">Overview</button><button type="button" data-view="add" aria-selected="false">Add</button><button type="button" data-view="budgets" aria-selected="false">Budgets</button><button type="button" data-view="history" aria-selected="false">History</button></div>');const setSpendView=view=>{app.querySelectorAll("[data-spend-section]").forEach(el=>{el.hidden=el.dataset.spendSection!==view});app.querySelectorAll(".spend-tabs button").forEach(el=>el.setAttribute("aria-selected",String(el.dataset.view===view)))};app.querySelectorAll(".spend-tabs button").forEach(el=>el.onclick=()=>setSpendView(el.dataset.view));setSpendView("overview");
+  const spendBoxes=[...app.querySelectorAll(".box")];[0,2,3,6].forEach(i=>{if(spendBoxes[i])spendBoxes[i].dataset.spendSection="overview"});$("expenseEntry").dataset.spendSection="add";$("spendBudgets").dataset.spendSection="budgets";$("spendHistory").dataset.spendSection="history";if(budgetSaveButton)budgetSaveButton.dataset.spendSection="budgets";const csvButton=[...app.querySelectorAll("button")].find(x=>x.textContent.includes("Export expense history"));if(csvButton)csvButton.dataset.spendSection="history";const hero=app.querySelector(".hero");hero.insertAdjacentHTML("afterend",'<div class="spend-tabs" role="tablist" aria-label="Spend sections"><button type="button" data-view="overview" aria-selected="true">Overview</button><button type="button" data-view="add" aria-selected="false">Add</button><button type="button" data-view="budgets" aria-selected="false">Budgets</button><button type="button" data-view="history" aria-selected="false">History</button></div>');const setSpendView=view=>{app.querySelectorAll("[data-spend-section]").forEach(el=>{el.hidden=el.dataset.spendSection!==view});cancelExpenseButton.hidden=view!=="add"||editingExpenseIndex===null;app.querySelectorAll(".spend-tabs button").forEach(el=>el.setAttribute("aria-selected",String(el.dataset.view===view)))};app.querySelectorAll(".spend-tabs button").forEach(el=>el.onclick=()=>setSpendView(el.dataset.view));setSpendView("overview");
   const recurringForCountry=db.recurring.map((r,i)=>({...r,_index:i})).filter(r=>r.k===k);
   const recurringBox=document.createElement("div");recurringBox.className="box";recurringBox.dataset.spendSection="overview";recurringBox.innerHTML='<b>Repeating expenses</b><p>Pause a repeat without deleting it, or remove it completely.</p>'+(recurringForCountry.length?recurringForCountry.map(r=>'<div class="two" style="align-items:center;border-top:1px solid #00000018;padding:10px 0"><span style="min-width:0"><b>'+esc(r.n||r.c||"Expense")+'</b><br><small>'+money(r.a)+' · '+(r.active?"Active":"Paused")+'</small></span><span style="display:flex;gap:5px"><button type="button" data-repeat-toggle="'+r._index+'" style="width:auto;padding:6px 9px;margin:0">'+(r.active?"Pause":"Resume")+'</button><button type="button" data-repeat-delete="'+r._index+'" style="width:auto;padding:6px 9px;margin:0">Delete</button></span></div>').join(""):'<p>No repeating expenses yet.</p>');
-  app.append(recurringBox);recurringBox.querySelectorAll("[data-repeat-toggle]").forEach(b=>b.onclick=()=>{const r=db.recurring[Number(b.dataset.repeatToggle)];if(!r)return;r.active=!r.active;save();spend()});recurringBox.querySelectorAll("[data-repeat-delete]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.repeatDelete);if(confirm("Delete this repeating expense? Past entries will stay in your history.")){db.recurring.splice(i,1);save();spend()}});
+  app.append(recurringBox);recurringBox.querySelectorAll("[data-repeat-toggle]").forEach(b=>b.onclick=()=>{const r=db.recurring[Number(b.dataset.repeatToggle)];if(!r)return;if(!r.active)r.lastMonth=key().slice(0,7);r.active=!r.active;save();spend()});recurringBox.querySelectorAll("[data-repeat-delete]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.repeatDelete);if(confirm("Delete this repeating expense? Past entries will stay in your history.")){db.recurring.splice(i,1);save();spend()}});
   $("inc").onchange=()=>{db.inc[k]=Math.max(0,Number($("inc").value)||0);db.incomeHistory=db.incomeHistory||{};db.incomeHistory[k+"_"+month]=db.inc[k];save();spend()};
 }
 
@@ -563,19 +564,19 @@ function financialCalendar(){
   };
   render();
 }
-function savingsGoals(){ctx=[spend];db.goals=db.goals||[];
+function savingsGoals(){ctx=[spend];db.goals=db.goals||[];db.goals.forEach(g=>{if(!g.k)g.k="India"});const goals=db.goals.filter(g=>g.k===k);
   show('<div class="hero"><h1>Savings goals</h1>Give your savings a purpose. Set a target, add contributions and track your progress.</div>');
-  if(!db.goals.length)app.insertAdjacentHTML("beforeend",'<div class="box">No goals yet. Start with a small emergency-fund target or something important to you.</div>');
-  db.goals.forEach((g,i)=>{const pct=g.target>0?Math.min(100,g.saved/g.target*100):0,targetDate=g.targetDate||"",monthsLeft=targetDate?Math.max(1,(new Date(targetDate+"T12:00:00").getFullYear()-new Date(key()+"T12:00:00").getFullYear())*12+new Date(targetDate+"T12:00:00").getMonth()-new Date(key()+"T12:00:00").getMonth()):0,monthlyNeeded=monthsLeft?Math.max(0,Number(g.target)-Number(g.saved||0))/monthsLeft:0;
+  if(!goals.length)app.insertAdjacentHTML("beforeend",'<div class="box">No goals yet. Start with a small emergency-fund target or something important to you.</div>');
+  goals.forEach((g,i)=>{const pct=g.target>0?Math.min(100,g.saved/g.target*100):0,targetDate=g.targetDate||"",monthsLeft=targetDate?Math.max(1,(new Date(targetDate+"T12:00:00").getFullYear()-new Date(key()+"T12:00:00").getFullYear())*12+new Date(targetDate+"T12:00:00").getMonth()-new Date(key()+"T12:00:00").getMonth()):0,monthlyNeeded=monthsLeft?Math.max(0,Number(g.target)-Number(g.saved||0))/monthsLeft:0;
     const card=document.createElement("div");card.className="box";card.innerHTML='<div class="two"><b>'+esc(g.name)+'</b><b>'+Math.round(pct)+'%</b></div><div class="big">'+money(g.saved)+'</div><small>of '+money(g.target)+'</small><div style="height:11px;background:#00000018;border-radius:20px;overflow:hidden;margin:10px 0"><div style="height:100%;width:'+pct+'%;background:var(--b)"></div></div><small>Remaining: '+money(Math.max(0,g.target-g.saved))+'</small>'+(targetDate?'<p>Target: '+esc(targetDate)+' · Save about '+money(monthlyNeeded)+' each month to reach it.</p>':'<p>No target date set.</p>');app.append(card);
-    const contribution=document.createElement("div");contribution.className="box";contribution.innerHTML='<b>Add to '+esc(g.name)+'</b><label class="f">Contribution amount<input id="goalAdd'+i+'" type="number" min="0.01" step="0.01" placeholder="Amount"></label>';app.append(contribution);
+    const contribution=document.createElement("details");contribution.className="box";contribution.innerHTML='<b>Add to '+esc(g.name)+'</b><label class="f">Contribution amount<input id="goalAdd'+i+'" type="number" min="0.01" step="0.01" placeholder="Amount"></label>';app.append(contribution);
     btn("Add contribution",()=>{const amount=Number($("goalAdd"+i).value);if(!(amount>0)||!Number.isFinite(amount)){alert("Enter an amount greater than zero.");return}g.saved=Number(g.saved||0)+amount;save();savingsGoals()});
-    const editor=document.createElement("div");editor.className="box";editor.innerHTML='<b>Edit goal</b><label class="f">Goal name<input id="goalEditName'+i+'" maxlength="40" value="'+esc(g.name)+'"></label><label class="f">Target amount<input id="goalEditTarget'+i+'" type="number" min="1" step="0.01" value="'+Number(g.target)+'"></label><label class="f">Target date (optional)<input id="goalEditDate'+i+'" type="date" min="'+key()+'" value="'+esc(targetDate)+'"></label>';app.append(editor);
+    const editor=document.createElement("details");editor.className="box";editor.innerHTML='<b>Edit goal</b><label class="f">Goal name<input id="goalEditName'+i+'" maxlength="40" value="'+esc(g.name)+'"></label><label class="f">Target amount<input id="goalEditTarget'+i+'" type="number" min="1" step="0.01" value="'+Number(g.target)+'"></label><label class="f">Target date (optional)<input id="goalEditDate'+i+'" type="date" min="'+key()+'" value="'+esc(targetDate)+'"></label>';app.append(editor);
     btn("Save goal changes",()=>{const name=$("goalEditName"+i).value.trim(),target=Number($("goalEditTarget"+i).value),date=$("goalEditDate"+i).value;if(!name||!(target>0)||!Number.isFinite(target)){alert("Enter a goal name and a target greater than zero.");return}if(date&&date<key()){alert("Choose today or a future date.");return}g.name=name;g.target=target;g.targetDate=date;save();savingsGoals()},"main");
     btn("Delete goal",()=>{if(confirm("Delete this savings goal?")){db.goals.splice(i,1);save();savingsGoals()}});
   });
   app.insertAdjacentHTML("beforeend",'<div class="box"><b>Create a goal</b><label class="f">Goal name<input id="goalName" maxlength="40" placeholder="e.g. Emergency fund"></label><label class="f">Target amount<input id="goalTarget" type="number" min="1" step="0.01" placeholder="e.g. 50000"></label><label class="f">Already saved (optional)<input id="goalSaved" type="number" min="0" step="0.01" value="0"></label><label class="f">Target date (optional)<input id="goalDate" type="date" min="'+key()+'"></label></div>');
-  btn("Create savings goal",()=>{const name=$("goalName").value.trim(),target=Number($("goalTarget").value),saved=Number($("goalSaved").value)||0;if(!name||!(target>0)||saved<0){alert("Enter a goal name and a target greater than zero.");return}const targetDate=$("goalDate").value;db.goals.push({name,target,saved,targetDate:targetDate||""});save();savingsGoals()},"main");
+  btn("Create savings goal",()=>{const name=$("goalName").value.trim(),target=Number($("goalTarget").value),saved=Number($("goalSaved").value)||0;if(!name||!(target>0)||saved<0){alert("Enter a goal name and a target greater than zero.");return}const targetDate=$("goalDate").value;db.goals.push({name,target,saved,targetDate:targetDate||"",k});save();savingsGoals()},"main");
   btn("Back to spending",spend);
 }
 const GLOSSARY=[
@@ -595,6 +596,11 @@ const GLOSSARY=[
 ["Debit card","A card that usually takes money directly from your bank account when you pay."],
 ["Deposit","Money you put into a bank account or pay upfront for something."],
 ["Diversification","Spreading your money across different investments instead of relying on just one."],
+["Share","A small ownership unit in a company. Its price can rise or fall, and you may lose money."],
+["Mutual fund","A pool of money from many people invested in a group of assets."],
+["Index","A measure that tracks a selected group of investments, such as a stock-market index."],
+["Dividend","A payment a company may make to shareholders. It is not guaranteed."],
+["Volatility","How much and how quickly an investment price moves up and down."],
 ["Emergency fund","Money kept aside for unexpected costs, such as urgent repairs or a loss of income."],
 ["Expense","Money you spend on something."],
 ["Fixed deposit","Money kept with a bank for a chosen period, usually at an agreed interest rate."],
@@ -630,7 +636,7 @@ const tabs={home:['<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg
 let cur="home",editingExpenseIndex=null;
 function tab(t,fromPop=false){cur=t;[...$("nav").children].forEach(b=>{const active=b.dataset.t===t;b.classList.toggle("on",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});tabs[t][2]();if(t==="news")loadNews()}
 function home(){ctx=null;
-  db.ex=db.ex||[];db.inc=db.inc||{};
+  ensureRecurringExpenses();db.ex=db.ex||[];db.inc=db.inc||{};
   const month=key().slice(0,7),entries=db.ex.filter(e=>e.m===month&&e.k===k),spent=entries.reduce((a,e)=>a+Number(e.a||0),0),income=Number(db.inc[k]||0),left=income-spent;
   const portfolio=db.pf||{cash:10000,h:{}},holdings=portfolio.h||{};
   const invested=Object.values(holdings).reduce((a,v)=>a+Number(v[0]||0)*Number(v[1]||0),0);
@@ -749,7 +755,7 @@ function play(){ctx=null;
 }
 function quickGame(type){
   const sets={
-    budget:{name:"Budget sprint",sub:"Give every rupee a job.",art:'<circle cx="150" cy="85" r="58" fill="#e9f1e7" stroke="#38866a" stroke-width="5"/><path d="M150 27v116M92 85h116" stroke="#38866a" stroke-width="3"/><path d="M150 85L150 27A58 58 0 0 1 208 85Z" fill="#e7b64f"/><path d="M150 85L208 85A58 58 0 0 1 150 143Z" fill="#7c8fc5"/>',qs:[
+    budget:{name:"Budget sprint",sub:k==="India"?"Give every rupee a job.":"Give every unit of your currency a job.",art:'<circle cx="150" cy="85" r="58" fill="#e9f1e7" stroke="#38866a" stroke-width="5"/><path d="M150 27v116M92 85h116" stroke="#38866a" stroke-width="3"/><path d="M150 85L150 27A58 58 0 0 1 208 85Z" fill="#e7b64f"/><path d="M150 85L208 85A58 58 0 0 1 150 143Z" fill="#7c8fc5"/>',qs:[
 ["You earn ₹30,000. Rent and bills take ₹12,000. What should you do with the rest first?",["Plan food, travel, savings and fun within ₹18,000","Spend freely and save whatever remains","Use a credit card for daily needs"],0,"A plan gives essentials, savings and fun a place before the month begins."],
 ["You want a new phone in six months. What is the useful first step?",["Work out the monthly amount needed and save it regularly","Buy it now with the biggest loan available","Stop paying every other bill"],0,"A goal becomes manageable when you break its cost into smaller monthly amounts."],
 ["An unexpected bill arrives. Which habit helps most?",["Keep some money aside for emergencies","Invest every rupee in risky shares","Ignore the bill"],0,"An emergency fund helps cover surprises without forcing you into expensive borrowing."]]},
@@ -766,7 +772,7 @@ function quickGame(type){
 ["You have no savings for a medical emergency. What should you review?",["Health cover and a starter emergency fund","Only the latest share prices","A high-cost shopping subscription"],0,"Health cover can help with eligible medical costs; emergency savings can help with other urgent expenses."],
 ["Someone offers insurance that promises guaranteed investment-like high returns. What should you do?",["Check the policy, costs, risks and provider before deciding","Buy immediately because it sounds perfect","Assume every policy works the same way"],0,"Insurance products differ. Understand what is covered, exclusions, charges and whether it meets your needs."]]}
   };
-  const set=sets[type];if(k!=="India")set.qs=set.qs.map(q=>q.map(v=>typeof v==="string"?v.replace(/₹/g,c.m):v));let i=0,score=0;
+  const set=sets[type];if(k!=="India"&&type==="budget"){const examples={USA:["You earn $3,000. Rent and bills take $1,200. What should you do with the rest first?","Plan food, travel, savings and fun within $1,800"],UK:["You earn £2,000. Rent and bills take £800. What should you do with the rest first?","Plan food, travel, savings and fun within £1,200"],Japan:["You earn ¥300,000. Rent and bills take ¥120,000. What should you do with the rest first?","Plan food, travel, savings and fun within ¥180,000"]};const ex=examples[k];if(ex){set.qs[0][0]=ex[0];set.qs[0][1][0]=ex[1]}}let i=0,score=0;
   ctx=[play,()=>quickGame(type)];
   function draw(){
     const q=set.qs[i];
@@ -953,7 +959,7 @@ async function loadNews(){
   const button=$("refreshNews");
   if(button){button.disabled=true;button.textContent="Loading…";}
   try{
-    const response=await fetch("news.json?ts="+Date.now(),{cache:"no-store"});
+    const response=await fetch("./news.json",{cache:"no-cache"});
     if(!response.ok)throw new Error("HTTP "+response.status);
     const data=await response.json();
     if(!data||typeof data!=="object")throw new Error("Invalid news feed");
