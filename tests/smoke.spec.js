@@ -114,8 +114,34 @@ test.describe("FinSight browser smoke tests", () => {
     await theme.selectOption("dark");
     await expect(body).toHaveAttribute("data-theme", "dark");
     const dark = await body.evaluate(el => getComputedStyle(el).backgroundColor);
+    expect(dark).toBe("rgb(16, 20, 24)");
     expect(dark).not.toBe(plain.color);
     expect(dark).not.toBe(themed.color);
+
+    await page.locator('#nav button[aria-label="Spend"]').click();
+    const card = page.locator("#app .box").first();
+    await expect(card).toBeVisible();
+    const contrast = await card.evaluate(el => ({
+      background: getComputedStyle(el).backgroundColor,
+      text: getComputedStyle(el.querySelector("h2, b, label, p, small") || el).color
+    }));
+    expect(contrast.background).toBe("rgb(27, 34, 43)");
+    expect(contrast.text).toBe("rgb(238, 242, 246)");
+
+    await theme.selectOption("theme");
+    await expect(body).toHaveAttribute("data-theme", "theme");
+    const india = await body.evaluate(el => getComputedStyle(el).backgroundColor);
+    expect(india).toBe("rgb(251, 240, 220)");
+    expect(await body.evaluate(el => getComputedStyle(el).backgroundImage)).not.toBe("none");
+    await page.locator("#sel").selectOption("USA");
+    const usa = await body.evaluate(el => getComputedStyle(el).backgroundColor);
+    expect(usa).toBe("rgb(232, 240, 248)");
+    await page.locator("#sel").selectOption("UK");
+    const uk = await body.evaluate(el => getComputedStyle(el).backgroundColor);
+    expect(uk).toBe("rgb(243, 236, 223)");
+    await page.locator("#sel").selectOption("Japan");
+    const japan = await body.evaluate(el => getComputedStyle(el).backgroundColor);
+    expect(japan).toBe("rgb(251, 238, 240)");
   });
 
   test("Play clearly separates quick quizzes from practice games", async ({ page }) => {
