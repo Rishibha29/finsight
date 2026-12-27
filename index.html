@@ -377,7 +377,7 @@ function course(path="levels"){
   const doneFor=l=>l.modules.reduce((n,mi)=>n+(courseModules[mi]?.[2]||[]).filter((lesson,li)=>doneIds.has(mi+"-"+li)).length,0);
   if(path==="levels"){
     const pct=totalLessons?Math.round(completedLessons/totalLessons*100):0;
-    show('<div class="hero"><h1>Finance lessons</h1><p>Three levels, from everyday money basics to advanced topics. Start at Level 1 if you are new. You can move ahead whenever you feel ready.</p></div><div class="box"><b>Your learning progress</b><div class="big">'+completedLessons+' / '+totalLessons+'</div><div style="height:9px;background:#00000018;border-radius:20px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+pct+'%;background:var(--b)"></div></div><small>lessons completed · Your progress is saved on this device.</small></div>');
+    show('<div class="hero"><h1>Finance lessons</h1><p>'+levels.length+' levels, from everyday money basics to advanced topics. Start at Level 1 if you are new. You can move ahead whenever you feel ready.</p></div><div class="box"><b>Your learning progress</b><div class="big">'+completedLessons+' / '+totalLessons+'</div><div style="height:9px;background:#00000018;border-radius:20px;overflow:hidden;margin:8px 0"><div style="height:100%;width:'+pct+'%;background:var(--b)"></div></div><small>lessons completed · Your progress is saved on this device.</small></div>');
     levels.forEach((l,i)=>{
       const total=countFor(l),finished=doneFor(l),percent=total?Math.round(finished/total*100):0;
       btn('<b>Level '+(i+1)+' of 3 · '+l.title.split("· ")[1]+'</b>'+l.desc+'<br><small>'+finished+' of '+total+' lessons completed · '+percent+'%</small>',()=>course(l.key),i===0?"main":"");
