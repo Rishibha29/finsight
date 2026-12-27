@@ -106,8 +106,8 @@ UK:{deco:"👑 £ 📈 ☂️ 🏦 ",pat:"repeating-linear-gradient(45deg,#f2c14
 Japan:{deco:"🌸 ¥ 📈 🗻 🏮 ",pat:"repeating-radial-gradient(circle at 50% 100%,#ff8fab 0 2px,transparent 3px 26px)",d:"Fri 25 Dec 2026",n:[["Nikkei slips about 0.6%","Trading was quiet for the holidays, with the index near 60,245.","Thin holiday trading means fewer buyers and sellers than usual."]]}};
 let db={days:[],games:0,name:""};
 try{db={...db,...JSON.parse(localStorage.getItem("mq2"))}}catch(e){}
-// Older versions asked for profile details that are not needed. Remove them from future saves.
-delete db.user;delete db.sent;
+// Older versions asked for profile details that are not needed. Remove them from this device too.
+delete db.user;delete db.sent;try{localStorage.setItem("mq2",JSON.stringify(db))}catch(e){}
 let au;function beep(...f){try{au=au||new AudioContext();au.resume();f.forEach((hz,n)=>{const o=au.createOscillator(),g=au.createGain(),t=au.currentTime+n*.09;o.type="triangle";o.frequency.value=hz;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(au.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
 const BUY=()=>beep(880,1320),SELL=()=>beep(1175,784),YES=()=>beep(660,880,990),NO=()=>beep(220,165);
 const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
