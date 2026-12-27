@@ -680,7 +680,7 @@ Object.entries(tabs).forEach(([t,[i,n]])=>{const b=document.createElement("butto
 $("splash").innerHTML='<svg viewBox="0 0 280 160">'+[[110,30],[95,35],[105,-20],[75,45],[55,30],[65,-18],[40,40],[15,45]].map(([y,h],n)=>`<g style="animation-delay:${n*.18}s" stroke="${h<0?"#ff5c7a":"#35d6a4"}" fill="${h<0?"#ff5c7a":"#35d6a4"}"><path d="M${n*34+21} ${y-12}v${Math.abs(h)+30}" stroke-width="3"/><rect x="${n*34+10}" y="${y}" width="22" height="${Math.abs(h)}" rx="3"/></g>`).join("")+'</svg><h1 class="name">FinSight</h1>';
 const enter=()=>{$("splash").style.opacity=0;setTimeout(()=>$("splash").remove(),500)};
 setTimeout(enter,3200);
-theme();tab("home");
+theme();const recoveryLink=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";if(recoveryLink)cloudRecovery=true;tab(recoveryLink?"me":"home");
 async function loadNews(){
   const button=$("refreshNews");
   if(button){button.disabled=true;button.textContent="Loading…";}
