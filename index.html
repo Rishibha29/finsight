@@ -583,7 +583,7 @@ function news(){
   const last=newsMeta&&newsMeta.generated_at?fmt(newsMeta.generated_at):"Not available";
   const rows=(feedFresh&&meta.status==="fresh"&&X[k]&&X[k].live&&Array.isArray(X[k].n))?X[k].n:[];
   const state=feedFresh&&meta.status==="fresh"
-    ? '<p class="up">● Verified feed is recent and loaded successfully</p>'
+    ? '<p class="up">● Feed was refreshed recently and loaded successfully</p>'
     : meta.status==="stale"||!feedFresh
       ? '<p class="dn">● Feed is stale or could not be refreshed. Old headlines are hidden.</p>'
       : rows.length
