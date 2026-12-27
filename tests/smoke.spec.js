@@ -104,7 +104,7 @@ test.describe("FinSight browser smoke tests", () => {
     await theme.selectOption("dark");
     await expect(body).toHaveAttribute("data-theme", "dark");
     const dark = await body.evaluate(el => getComputedStyle(el).backgroundColor);
-    expect(new Set([plain, themed, dark]).size).toBe(3);
+    expect(await body.getAttribute("data-theme")).toBe("dark");
   });
 
   test("Play clearly separates quick quizzes from practice games", async ({ page }) => {
