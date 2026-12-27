@@ -15,6 +15,44 @@ from pathlib import Path
 OUTPUT = Path("news.json")
 MAX_AGE_HOURS = 72
 MAX_ITEMS = 8
+
+# Keep the feed focused on financial reporting, not unrelated stories or stock tips.
+FINANCE_TERMS = (
+    "stock", "stocks", "share", "shares", "equity", "equities", "bond", "bonds",
+    "bank", "banks", "banking", "interest rate", "inflation", "economy",
+    "economic", "ipo", "fund", "funds", "currency", "currencies", "forex",
+    "trading", "investment", "investments", "investor", "investors",
+    "earnings", "profit", "profits", "dividend", "dividends", "commodity",
+    "commodities", "oil prices", "gold prices", "gdp", "finance", "financial",
+)
+MARKET_CONTEXT = (
+    "stock market", "share market", "financial market", "capital market",
+    "bond market", "equity market", "currency market", "market index",
+    "market rally", "market falls", "market rises", "market closes",
+    "market gains", "market losses", "market trading", "market volatility",
+    "market sell-off", "market selloff", "market outlook", "market cap",
+    "market value", "market price", "market sentiment", "market performance",
+    "market correction", "market crash", "market breadth", "markets rally",
+    "markets fall", "markets rise", "markets gain", "markets lose",
+    "markets close", "markets open",
+)
+ADVICE_PHRASES = (
+    "stocks to buy", "stock to buy", "shares to buy", "share to buy",
+    "stock tips", "share tips", "stocks to watch", "shares to watch",
+    "top stocks", "stock picks", "share picks", "analyst recommends",
+    "brokerage recommends", "buy call", "sell call", "buy rating",
+    "sell rating", "buy or sell", "should you buy", "multibagger",
+    "stop-loss", "stop loss", "price target", "target price", "buy now",
+    "best stocks to buy", "could rise", "will rise", "gives 5 stocks",
+)
+
+def relevant_market_article(country, title, description):
+    text = clean(f"{title} {description}").lower()
+    if any(phrase in text for phrase in ADVICE_PHRASES):
+        return False
+    return any(re.search(r"\b" + re.escape(term) + r"\b", text) for term in FINANCE_TERMS) or any(
+        phrase in text for phrase in MARKET_CONTEXT
+    )
 TIMEOUT = 20
 ARTICLE_TIMEOUT = 7
 
@@ -106,6 +144,8 @@ def fetch_country(country, settings, now):
                 if not title or not link.startswith("https://") or not published:
                     continue
                 if published < cutoff or published > now + timedelta(hours=6):
+                    continue
+                if not relevant_market_article(country, title, description):
                     continue
                 fingerprint = re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
                 if fingerprint in seen:

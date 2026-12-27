@@ -1,0 +1,135 @@
+name: FinSight validation
+
+on:
+  push:
+    branches: [cloud-sync-dev]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Python syntax
+        run: python -m py_compile update_news.py
+      - name: Check news feed JSON
+        run: python -m json.tool news.json > /dev/null
+      - name: Check news filter behavior
+        run: |
+          python - <<'PY'
+          import update_news
+          assert update_news.relevant_market_article("USA", "Dow falls as bond yields rise", "")
+          assert not update_news.relevant_market_article("USA", "Mansion sells with rooftop pickleball court", "")
+          assert not update_news.relevant_market_article("India", "Top 5 stocks to buy today", "")
+          assert not update_news.relevant_market_article("India", "Taiwan's night markets blend food, shopping and everyday social life", "")
+          assert update_news.relevant_market_article("USA", "Markets fall after central bank decision", "")
+          assert not update_news.relevant_market_article("USA", "Top stocks to watch: analyst recommends three shares", "")
+          print("News filter checks passed.")
+          PY
+      - name: Check learning and privacy safeguards
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          course_start = html.index("const COURSE=") + len("const COURSE=")
+          course_end = html.index("\n];", course_start)
+          course = html[course_start:course_end]
+          lessons = re.findall(
+              r'^\s*\["[^"\n]*",\s*"[^"\n]*",\s*"[^"\n]*",\s*"[^"\n]*",\s*"[^"\n]*",\s*\[',
+              course,
+              re.M,
+          )
+          assert len(lessons) == 21, f"Expected 21 lessons with questions, found {len(lessons)}"
+          required = [
+              "async function cloudDeleteCopy()",
+              "async function cloudDeleteAccount()",
+              'functions.invoke("delete-finsight-account")',
+              "function privacyPolicy()",
+              "function termsOfUse()",
+              'payload.format!=="FinSight backup"',
+              'rate=Math.max(-99,Math.min(100,Number($("cr").value)||0))/1200',
+              'aria-current',
+          ]
+          for item in required:
+              assert item in html, f"Missing required safeguard: {item}"
+          assert "SUPABASE_SERVICE_ROLE_KEY" not in html, "A server-only Supabase key must never be shipped to the browser"
+          edge = Path("supabase/functions/delete-finsight-account/index.ts").read_text(encoding="utf-8")
+          for item in [
+              "await userClient.auth.getUser(token)",
+              '.eq("user_id", userData.user.id)',
+              "admin.auth.admin.deleteUser(userData.user.id)",
+              'Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")',
+          ]:
+              assert item in edge, f"Missing account-deletion security check: {item}"
+          print("Learning, privacy, backup, accessibility and backend security checks passed.")
+          PY
+      - name: Check inline JavaScript syntax
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.parts = []
+                  self.current = None
+                  self.external = 0
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      if attrs.get("src"):
+                          self.external += 1
+                      self.current = []
+
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.current is not None:
+                      code = "".join(self.current).strip()
+                      if code:
+                          self.parts.append(code)
+                      self.current = None
+
+          parser = Scripts()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          assert parser.parts, "No inline JavaScript found"
+          assert parser.external == 0, "Unexpected external script loaded on initial page load"
+          Path("/tmp/finsight-inline.js").write_text("\n".join(parser.parts), encoding="utf-8")
+          print(f"Found {len(parser.parts)} inline script block(s); no external scripts on initial load.")
+          PY
+          node --check /tmp/finsight-inline.js
+
+      - name: Install browser test runner
+        run: |
+          npm install --no-save @playwright/test
+          npx playwright install --with-deps chromium
+      - name: Run browser smoke tests
+        run: npx playwright test
+      - name: Upload browser test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: finsight-browser-test-report
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
