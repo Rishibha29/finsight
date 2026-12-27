@@ -1,0 +1,77 @@
+name: FinSight validation
+
+on:
+  push:
+    branches: [cloud-sync-dev]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Python syntax
+        run: python -m py_compile update_news.py
+      - name: Check news feed JSON
+        run: python -m json.tool news.json > /dev/null
+      - name: Check news filter behavior
+        run: |
+          python - <<'PY'
+          import update_news
+          assert update_news.relevant_market_article("USA", "Dow falls as bond yields rise", "")
+          assert not update_news.relevant_market_article("USA", "Mansion sells with rooftop pickleball court", "")
+          assert not update_news.relevant_market_article("India", "Top 5 stocks to buy today", "")
+          print("News filter checks passed.")
+          PY
+      - name: Check inline JavaScript syntax
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.parts = []
+                  self.current = None
+                  self.external = 0
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      if attrs.get("src"):
+                          self.external += 1
+                      self.current = []
+
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.current is not None:
+                      code = "".join(self.current).strip()
+                      if code:
+                          self.parts.append(code)
+                      self.current = None
+
+          parser = Scripts()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          assert parser.parts, "No inline JavaScript found"
+          assert parser.external == 0, "Unexpected external script loaded on initial page load"
+          Path("/tmp/finsight-inline.js").write_text("\n".join(parser.parts), encoding="utf-8")
+          print(f"Found {len(parser.parts)} inline script block(s); no external scripts on initial load.")
+          PY
+          node --check /tmp/finsight-inline.js
