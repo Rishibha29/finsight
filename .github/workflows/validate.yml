@@ -44,10 +44,10 @@ jobs:
 
           html = Path("index.html").read_text(encoding="utf-8")
           course_start = html.index("const COURSE=") + len("const COURSE=")
-          course_end = html.index("\\n];", course_start)
+          course_end = html.index("\n];", course_start)
           course = html[course_start:course_end]
           lessons = re.findall(
-              r'^\\s*\\["[^"\\n]*",\\s*"[^"\\n]*",\\s*"[^"\\n]*",\\s*"[^"\\n]*",\\s*"[^"\\n]*",\\s*\\[',
+              r'^\s*\["[^"\n]*",\s*"[^"\n]*",\s*"[^"\n]*",\s*"[^"\n]*",\s*"[^"\n]*",\s*\[',
               course,
               re.M,
           )
