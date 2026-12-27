@@ -725,7 +725,7 @@ function quickGame(type){
 ["You have no savings for a medical emergency. What should you review?",["Health cover and a starter emergency fund","Only the latest share prices","A high-cost shopping subscription"],0,"Health cover can help with eligible medical costs; emergency savings can help with other urgent expenses."],
 ["Someone offers insurance that promises guaranteed investment-like high returns. What should you do?",["Check the policy, costs, risks and provider before deciding","Buy immediately because it sounds perfect","Assume every policy works the same way"],0,"Insurance products differ. Understand what is covered, exclusions, charges and whether it meets your needs."]]}
   };
-  const set=sets[type];let i=0,score=0;
+  const set=sets[type];if(k!=="India")set.qs=set.qs.map(q=>q.map(v=>typeof v==="string"?v.replace(/₹/g,c.m):v));let i=0,score=0;
   ctx=[play,()=>quickGame(type)];
   function draw(){
     const q=set.qs[i];
