@@ -59,6 +59,7 @@ label.f{display:block;margin:8px 0;font-weight:600}label.f>input,label.f>select{
 nav button{border:0;box-shadow:none;transform:none}
 .news-summary{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(150,110,70,.08);border:1px solid rgba(150,110,70,.16)}.news-summary summary{cursor:pointer;font-weight:700;color:var(--a)}.news-summary p{line-height:1.55;margin:10px 0 6px}.news-summary small{opacity:.7}.game-grid{display:grid;grid-template-columns:1fr;gap:9px;margin:12px 0 26px}.game-card{display:grid;grid-template-columns:42px 1fr 20px;align-items:center;gap:12px;margin:0;padding:13px 15px;min-height:72px;text-align:left;border:1px solid #00000014!important;border-radius:15px!important;box-shadow:0 2px 9px #0000000a!important;background:var(--card)}.game-card b{display:block;color:var(--a);font-size:1rem}.game-card small{display:block;font-size:.82rem;line-height:1.35;margin-top:2px;opacity:.82}.game-icon{font-size:1.45rem;text-align:center}.game-arrow{font-size:1.3rem;opacity:.55;text-align:right}@media(min-width:700px){main{max-width:760px}.game-grid{grid-template-columns:1fr 1fr;gap:12px}.game-card{min-height:86px}}.news-card{padding:15px 16px;margin:10px 0}.news-card h2 a{text-decoration:none;color:var(--a)}.news-card h2 a:hover{text-decoration:underline}.news-topic{font-size:.7rem;font-weight:700;letter-spacing:.25px;padding:4px 8px;border-radius:20px;background:var(--soft);color:var(--a)}.news-status{padding:14px 16px}.news-status p{margin:8px 0}
  .spend-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}.spend-tabs button{margin:0;padding:10px 6px;text-align:center;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:.86rem}.spend-tabs button[aria-selected="true"]{background:var(--a);color:#fff;font-weight:800}.spend-tabs [hidden]{display:none!important}
+#app [hidden]{display:none!important}
 /* Responsive layout and touch-friendly controls */
 *,*::before,*::after{box-sizing:border-box}
 html,body{width:100%;max-width:100%;overflow-x:hidden}
@@ -129,6 +130,7 @@ body[data-theme="dark"] #app .learn-feature small{color:#f1f5f9}
 .welcome-hero{background:linear-gradient(145deg,#263f58,#385c76);color:#fff;border-radius:22px;padding:24px;margin:10px 0 16px}
 .welcome-hero h1{color:#fff;font-size:1.8rem;line-height:1.12;margin:8px 0}
 .welcome-hero p{color:#fff;line-height:1.55}
+body[data-theme] .welcome-hero p{color:#fff!important}
 .welcome-step{background:#fff;border:1px solid #e5e7eb;border-radius:17px;padding:17px;margin:11px 0;box-shadow:0 3px 12px #1c2b3a08}
 .welcome-step h2{font-size:1rem;margin:0 0 6px;color:#30465b}
 .welcome-step p{margin:0;color:#606b76;line-height:1.5}
@@ -226,7 +228,7 @@ try{db={...db,...JSON.parse(localStorage.getItem("mq2"))}}catch(e){}
 delete db.user;delete db.sent;try{localStorage.setItem("mq2",JSON.stringify(db))}catch(e){}
 let au;function beep(...f){try{au=au||new AudioContext();au.resume();f.forEach((hz,n)=>{const o=au.createOscillator(),g=au.createGain(),t=au.currentTime+n*.09;o.type="triangle";o.frequency.value=hz;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(au.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
 const BUY=()=>beep(880,1320),SELL=()=>beep(1175,784),YES=()=>beep(660,880,990),NO=()=>beep(220,165);
-const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
+const pick=(a,n)=>{const out=[...a];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out.slice(0,n)};
 const deal=(k2,a,n)=>{db.seen=db.seen||{};let q=(db.seen[k2]||[]).filter(x=>x<a.length);if(q.length<n)q=q.concat(pick([...a.keys()].filter(x=>!q.includes(x)),a.length));db.seen[k2]=q.slice(n);save();return q.slice(0,n).map(x=>a[x])};
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudMessage="Not connected",cloudLoading=null,cloudRecovery=false,cloudCanStart=false;
 // Load the cloud library only when someone opens account features; the learning app works without it.
@@ -254,7 +256,7 @@ const F=["Amsterdam had one of the first stock exchanges, in the early 1600s.","
 for(const n in C)C[n].facts.push(...F);
 const $=i=>document.getElementById(i),app=$("app"),sel=$("sel");
 let k="India",c=C[k];
-const money=n=>{const v=Number(n)||0,hasPaise=Math.abs(v-Math.round(v))>0.0000001;return c.m+v.toLocaleString("en-IN",{minimumFractionDigits:hasPaise?2:0,maximumFractionDigits:2})};
+const money=n=>{const v=Number(n)||0,hasPaise=Math.abs(v-Math.round(v))>0.0000001,locale=({India:"en-IN",USA:"en-US",UK:"en-GB",Japan:"ja-JP"})[k]||"en-US";return c.m+v.toLocaleString(locale,{minimumFractionDigits:hasPaise?2:0,maximumFractionDigits:2})};
 let paint=null;
 setInterval(()=>paint&&paint(),2000);
 let ctx=null;
@@ -416,7 +418,7 @@ function warn(){ctx=[learn];
 function help(){ctx=[learn];
   show("<h2>If something goes wrong</h2>"+H.map(([t,m,d])=>`<div class="box"><b>${t}</b><br>${m?m[k]:d}</div>`).join("")+`<p>Save screenshots, transaction IDs and complaint numbers.</p>`);
 }
-function spend(){ctx=null;
+function spend(){ctx=null;editingExpenseIndex=null;
   db.ex=db.ex||[];db.inc=db.inc||{};db.goals=db.goals||[];
   db.recurring=db.recurring||[];const month=key().slice(0,7);db.recurring.filter(r=>r.k===k&&r.active).forEach(r=>{if(r.lastMonth===month||r.created>=month)return;const parts=month.split("-").map(Number),lastDay=new Date(parts[0],parts[1],0).getDate(),day=Math.min(Number(r.day)||1,lastDay),date=month+"-"+String(day).padStart(2,"0");db.ex.push({m:month,d:date,k,a:Number(r.a),n:r.n,c:r.c,w:r.w,recurringId:r.id});r.lastMonth=month});save();const mine=db.ex.filter(e=>e.m===month&&e.k===k),total=mine.reduce((a,e)=>a+Number(e.a||0),0),income=Number(db.inc[k]||0);
   const wants=mine.filter(e=>e.w===1||e.w===true),needs=mine.filter(e=>!(e.w===1||e.w===true));
@@ -577,7 +579,7 @@ function moneyTools(){ctx=[learn];show('<div class="hero"><h1>Money tools</h1>Si
 }
 const tabs={home:['<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>',"Home",()=>home()],learn:['<svg viewBox="0 0 24 24"><path d="M4 5h7v15H4zM13 5h7v15h-7z"/></svg>',"Learn",()=>learn()],spend:['<svg viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 10h18M15 15h3"/></svg>',"Spend",()=>spend()],play:['<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>',"Play",()=>play()],news:['<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM7 9h10M7 13h10M7 17h6"/></svg>',"News",()=>news()],me:['<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-8 15-8 16 0"/></svg>',"Account",()=>account()]};
 let cur="home",editingExpenseIndex=null;
-function tab(t,fromPop=false){if(!fromPop&&t!==cur)history.pushState({finsight:true,tab:t},"",location.href);cur=t;[...$("nav").children].forEach(b=>{const active=b.dataset.t===t;b.classList.toggle("on",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});tabs[t][2]();if(t==="news")loadNews()}
+function tab(t,fromPop=false){cur=t;[...$("nav").children].forEach(b=>{const active=b.dataset.t===t;b.classList.toggle("on",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});tabs[t][2]();if(t==="news")loadNews()}
 function home(){ctx=null;
   db.ex=db.ex||[];db.inc=db.inc||{};
   const month=key().slice(0,7),entries=db.ex.filter(e=>e.m===month&&e.k===k),spent=entries.reduce((a,e)=>a+Number(e.a||0),0),income=Number(db.inc[k]||0),left=income-spent;
