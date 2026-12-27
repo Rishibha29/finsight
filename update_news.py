@@ -18,10 +18,12 @@ MAX_ITEMS = 8
 
 # Keep the feed focused on financial reporting, not unrelated stories or stock tips.
 FINANCE_TERMS = (
-    "stock", "share", "equity", "bond", "bank", "interest rate", "inflation",
-    "economy", "economic", "ipo", "fund", "currency", "forex", "trading",
-    "investment", "investor", "earnings", "profit", "dividend", "commodity",
-    "oil prices", "gold prices", "gdp", "finance", "financial",
+    "stock", "stocks", "share", "shares", "equity", "equities", "bond", "bonds",
+    "bank", "banks", "banking", "interest rate", "inflation", "economy",
+    "economic", "ipo", "fund", "funds", "currency", "currencies", "forex",
+    "trading", "investment", "investments", "investor", "investors",
+    "earnings", "profit", "profits", "dividend", "dividends", "commodity",
+    "commodities", "oil prices", "gold prices", "gdp", "finance", "financial",
 )
 MARKET_CONTEXT = (
     "stock market", "share market", "financial market", "capital market",
@@ -48,7 +50,7 @@ def relevant_market_article(country, title, description):
     text = clean(f"{title} {description}").lower()
     if any(phrase in text for phrase in ADVICE_PHRASES):
         return False
-    return any(term in text for term in FINANCE_TERMS) or any(
+    return any(re.search(r"\\b" + re.escape(term) + r"\\b", text) for term in FINANCE_TERMS) or any(
         phrase in text for phrase in MARKET_CONTEXT
     )
 TIMEOUT = 20
