@@ -739,7 +739,7 @@ function news(){
     return Number.isNaN(v.getTime())?"Publication time unavailable":v.toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
   };
   const last=newsMeta&&newsMeta.generated_at?fmt(newsMeta.generated_at):"Not available";
-  const rows=(feedFresh&&meta.status==="fresh"&&X[k]&&X[k].live&&Array.isArray(X[k].n)?X[k].n:[]).filter(item=>Array.isArray(item)&&!/(bet on|stocks? to buy|top stocks? picks?|stock picks?|multibagger|buy now|hot stock tips?)/i.test(String(item[0]||""));
+  const rows=(feedFresh&&meta.status==="fresh"&&X[k]&&X[k].live&&Array.isArray(X[k].n)?X[k].n:[]).filter(item=>Array.isArray(item)&&!/(bet on|stocks? to buy|top stocks? picks?|stock picks?|multibagger|buy now|hot stock tips?)/i.test(String(item[0]||"")));
   const state=feedFresh&&meta.status==="fresh"
     ? '<p class="up">● Feed was refreshed recently and loaded successfully</p>'
     : meta.status==="stale"||!feedFresh
