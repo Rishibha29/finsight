@@ -578,6 +578,47 @@ function savingsGoals(){ctx=[spend];db.goals=db.goals||[];
   btn("Create savings goal",()=>{const name=$("goalName").value.trim(),target=Number($("goalTarget").value),saved=Number($("goalSaved").value)||0;if(!name||!(target>0)||saved<0){alert("Enter a goal name and a target greater than zero.");return}const targetDate=$("goalDate").value;db.goals.push({name,target,saved,targetDate:targetDate||""});save();savingsGoals()},"main");
   btn("Back to spending",spend);
 }
+const GLOSSARY=[
+["Account balance","The amount of money currently in your bank account."],
+["Annual fee","A charge you pay once a year for using a service or account."],
+["Asset","Something you own that has value, such as savings, a home or an investment."],
+["ATM","A machine that lets you do basic banking tasks, such as withdrawing cash."],
+["Bank transfer","Moving money electronically from one bank account to another."],
+["Budget","A simple plan for how you will use the money you receive."],
+["Cash flow","The money coming in and going out over a period of time."],
+["Compound interest","Interest earned on your original money and on interest already added."],
+["Credit","Money you borrow and agree to repay, usually with possible interest or fees."],
+["Credit card","A card that lets you borrow up to a set limit and repay the amount later."],
+["Credit limit","The maximum amount a lender lets you borrow on a credit account."],
+["Credit score","A number based on parts of your borrowing history that lenders may use when reviewing an application."],
+["Debt","Money you owe to another person, bank or company."],
+["Debit card","A card that usually takes money directly from your bank account when you pay."],
+["Deposit","Money you put into a bank account or pay upfront for something."],
+["Diversification","Spreading your money across different investments instead of relying on just one."],
+["Emergency fund","Money kept aside for unexpected costs, such as urgent repairs or a loss of income."],
+["Expense","Money you spend on something."],
+["Fixed deposit","Money kept with a bank for a chosen period, usually at an agreed interest rate."],
+["Gross salary","Your salary before deductions such as tax and employee contributions."],
+["Inflation","A general rise in prices over time, which means the same money buys less."],
+["Interest","The extra money paid for borrowing, or earned for saving or lending money."],
+["Investment","Using money to buy something you hope may grow in value or provide income, while accepting some risk."],
+["Liability","Money you owe or a financial responsibility you must pay."],
+["Loan","Money borrowed that must be repaid, often with interest."],
+["Minimum payment","The smallest amount your credit-card provider asks you to pay by the due date. Paying only this can leave interest building up."],
+["Net worth","What you own minus what you owe."],
+["Overdraft","A bank facility that may let you spend more than the balance in your account, usually with charges or interest."],
+["Principal","The original amount borrowed or invested, before interest or growth."],
+["Recurring payment","A payment that happens repeatedly, such as a monthly subscription or bill."],
+["Return","The gain or loss on an investment over a period of time."],
+["Risk","The chance that an outcome may be different from what you expect, including losing money."],
+["Savings","Money you set aside instead of spending now."],
+["SIP","A way to invest a fixed amount at regular intervals, often monthly. It does not guarantee a profit."],
+["Take-home salary","The amount of salary that reaches your bank account after deductions."],
+["Tax","Money collected by the government to pay for public services and other needs."],
+["UPI","A system in India that lets people send and receive money between bank accounts using a payment app."],
+["EMI","A fixed payment made regularly, usually every month, to repay a loan."],
+["Liquidity","How easily you can access or use your money without a big delay or loss in value."]
+];
 function glossary(){ctx=[learn];show('<div class="hero"><h1>Money glossary</h1>Tap a word to understand it in everyday language.</div>');GLOSSARY.forEach(([word,meaning])=>{const d=document.createElement("details");d.className="box";d.innerHTML="<summary><b>"+esc(word)+"</b></summary><p>"+esc(meaning)+"</p>";app.append(d)});btn("Back to Learn",learn)}
 function moneyTools(){ctx=[learn];show('<div class="hero"><h1>Money tools</h1>Simple calculators to help you understand the numbers. Results are estimates, not financial advice.</div>');
   app.insertAdjacentHTML("beforeend",'<div class="box"><h2>Monthly budget planner</h2><label class="f">Monthly income<input id="bi" type="number" min="0" value="30000"></label><label class="f">Needs<input id="bn" type="number" min="0" value="15000"></label><label class="f">Wants<input id="bw" type="number" min="0" value="6000"></label><div id="br" aria-live="polite"></div></div><div class="box"><h2>Emergency fund target</h2><label class="f">Essential monthly expenses<input id="ee" type="number" min="0" value="15000"></label><label class="f">Number of months to cover<input id="em" type="number" min="1" max="12" value="3"></label><div id="er"></div></div><div class="box"><h2>Monthly loan payment estimate</h2><label class="f">Loan amount<input id="la" type="number" min="0" value="500000"></label><label class="f">Yearly interest rate (%)<input id="lr" type="number" min="0" step=".1" value="10"></label><label class="f">Years to repay<input id="ly" type="number" min="1" max="40" value="5"></label><div id="lrout"></div></div><div class="box"><h2>How money can grow over time</h2><label class="f">Starting amount<input id="ca" type="number" min="0" value="10000"></label><label class="f">Monthly addition<input id="cm" type="number" min="0" value="1000"></label><label class="f">Assumed yearly growth rate (%)<input id="cr" type="number" min="-99" max="100" step=".1" value="6"></label><label class="f">Years<input id="cy" type="number" min="1" max="50" value="10"></label><div id="crout"></div><small>This is an example to show how money may grow. Real investment returns can change and may be negative.</small></div>');
