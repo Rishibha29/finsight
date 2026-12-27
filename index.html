@@ -757,11 +757,12 @@ function news(){
     if(/company|business|profit|earnings|ceo|startup/.test(t))return "Business";
     return "Finance";
   };
+  const whyThisMatters=topic=>({"Rates & prices":"Changes can affect loan costs, savings interest and everyday prices.","Markets":"Share prices can rise or fall. A headline is not a reason to buy or sell.","Banking":"Payment and lending changes can affect how people move or borrow money.","Money & policy":"Policy changes may affect taxes, benefits or household costs. Check the rules that apply to you.","Economy":"Changes in prices, currencies or commodities can affect household budgets and businesses.","Business":"Company news can affect workers, customers and investors in different ways."}[topic]||"Read the full report and consider how it connects to everyday money decisions.");
   const cards=rows.map(item=>{
     if(!Array.isArray(item))return "";
     const [title,published,url,publisher]=item;
     if(typeof title!=="string"||!title.trim()||typeof url!=="string"||!/^https:\/\/[^ ]+/i.test(url))return "";
-    return '<article class="box news-card"><div class="two" style="align-items:center"><small>'+escNews(fmt(published))+'</small><span class="news-topic">'+escNews(topicOf(title))+'</span></div><h2 style="margin:10px 0 7px;font-size:1.04rem;line-height:1.38"><a target="_blank" rel="noopener noreferrer" href="'+escNews(url)+'">'+escNews(title)+'</a></h2><div class="two" style="align-items:center"><small>'+escNews(publisher||"News source")+'</small><a target="_blank" rel="noopener noreferrer" href="'+escNews(url)+'" style="font-size:.84rem;font-weight:650">Read article ↗</a></div></article>';
+    return '<article class="box news-card"><div class="two" style="align-items:center"><small>'+escNews(fmt(published))+'</small><span class="news-topic">'+escNews(topicOf(title))+'</span></div><h2 style="margin:10px 0 7px;font-size:1.04rem;line-height:1.38"><a target="_blank" rel="noopener noreferrer" href="'+escNews(url)+'">'+escNews(title)+'</a></h2><div class="news-summary"><b>Why it may matter</b><p>'+escNews(whyThisMatters(topicOf(title)))+'</p></div><div class="two" style="align-items:center"><small>'+escNews(publisher||"News source")+'</small><a target="_blank" rel="noopener noreferrer" href="'+escNews(url)+'" style="font-size:.84rem;font-weight:650">Read article ↗</a></div></article>';
   }).join("");
   show('<div class="hero"><small>FINANCIAL NEWS</small><h1>'+escNews(c.f)+' at a glance</h1><p>Recent finance and business headlines for '+escNews(k)+'. Choose a story to read the full report from its publisher.</p></div>'+
     '<div class="box news-status" aria-live="polite"><div class="two"><b>News feed</b><small>'+rows.length+' recent stories</small></div>'+state+
