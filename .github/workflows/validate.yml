@@ -64,7 +64,16 @@ jobs:
           ]
           for item in required:
               assert item in html, f"Missing required safeguard: {item}"
-          print("Learning, privacy, backup and accessibility checks passed.")
+          assert "SUPABASE_SERVICE_ROLE_KEY" not in html, "A server-only Supabase key must never be shipped to the browser"
+          edge = Path("supabase/functions/delete-finsight-account/index.ts").read_text(encoding="utf-8")
+          for item in [
+              "await userClient.auth.getUser(token)",
+              '.eq("user_id", userData.user.id)',
+              "admin.auth.admin.deleteUser(userData.user.id)",
+              'Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")',
+          ]:
+              assert item in edge, f"Missing account-deletion security check: {item}"
+          print("Learning, privacy, backup, accessibility and backend security checks passed.")
           PY
       - name: Check inline JavaScript syntax
         run: |
