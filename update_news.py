@@ -18,23 +18,39 @@ MAX_ITEMS = 8
 
 # Keep the feed focused on financial reporting, not unrelated stories or stock tips.
 FINANCE_TERMS = (
-    "stock", "share", "market", "equity", "bond", "bank", "interest rate",
-    "inflation", "economy", "economic", "ipo", "fund", "currency", "forex",
-    "trading", "investment", "investor", "earnings", "profit", "dividend",
-    "commodity", "oil prices", "gold prices", "gdp", "finance", "financial",
+    "stock", "share", "equity", "bond", "bank", "interest rate", "inflation",
+    "economy", "economic", "ipo", "fund", "currency", "forex", "trading",
+    "investment", "investor", "earnings", "profit", "dividend", "commodity",
+    "oil prices", "gold prices", "gdp", "finance", "financial",
+)
+MARKET_CONTEXT = (
+    "stock market", "share market", "financial market", "capital market",
+    "bond market", "equity market", "currency market", "market index",
+    "market rally", "market falls", "market rises", "market closes",
+    "market gains", "market losses", "market trading", "market volatility",
+    "market sell-off", "market selloff", "market outlook", "market cap",
+    "market value", "market price", "market sentiment", "market performance",
+    "market correction", "market crash", "market breadth", "markets rally",
+    "markets fall", "markets rise", "markets gain", "markets lose",
+    "markets close", "markets open",
 )
 ADVICE_PHRASES = (
     "stocks to buy", "stock to buy", "shares to buy", "share to buy",
-    "stock tips", "share tips", "stop-loss", "stop loss", "price target",
-    "target price", "buy now", "best stocks to buy", "could rise",
-    "will rise", "gives 5 stocks",
+    "stock tips", "share tips", "stocks to watch", "shares to watch",
+    "top stocks", "stock picks", "share picks", "analyst recommends",
+    "brokerage recommends", "buy call", "sell call", "buy rating",
+    "sell rating", "buy or sell", "should you buy", "multibagger",
+    "stop-loss", "stop loss", "price target", "target price", "buy now",
+    "best stocks to buy", "could rise", "will rise", "gives 5 stocks",
 )
 
 def relevant_market_article(country, title, description):
     text = clean(f"{title} {description}").lower()
     if any(phrase in text for phrase in ADVICE_PHRASES):
         return False
-    return any(term in text for term in FINANCE_TERMS)
+    return any(term in text for term in FINANCE_TERMS) or any(
+        phrase in text for phrase in MARKET_CONTEXT
+    )
 TIMEOUT = 20
 ARTICLE_TIMEOUT = 7
 
