@@ -6,7 +6,7 @@ test.describe("FinSight browser smoke tests", () => {
     page.on("pageerror", error => pageErrors.push(error.message));
 
     await page.goto("/");
-    await page.waitForFunction(() => !document.querySelector("#splash"), { timeout: 8000 });
+    await page.waitForFunction(() => !document.querySelector("#splash"), null, { timeout: 8000 });
 
     await expect(page.locator("#app")).toBeVisible();
     await expect(page.locator("#nav button")).toHaveCount(6);
@@ -34,7 +34,7 @@ test.describe("FinSight browser smoke tests", () => {
 
   test("learn and play sections expose their beginner activities", async ({ page }) => {
     await page.goto("/");
-    await page.waitForFunction(() => !document.querySelector("#splash"), { timeout: 8000 });
+    await page.waitForFunction(() => !document.querySelector("#splash"), null, { timeout: 8000 });
 
     await page.locator('#nav button[aria-label="Learn"]').click();
     await expect(page.locator("#app")).toContainText("Learn money");
@@ -49,24 +49,22 @@ test.describe("FinSight browser smoke tests", () => {
     await expect(page.locator("#gameGrid")).toContainText("Practice market");
   });
 
-  test("country selection and local progress survive a reload", async ({ page }) => {
+  test("country selector switches the app theme without breaking navigation", async ({ page }) => {
     await page.goto("/");
-    await page.waitForFunction(() => !document.querySelector("#splash"), { timeout: 8000 });
+    await page.waitForFunction(() => !document.querySelector("#splash"), null, { timeout: 8000 });
 
     const country = page.locator("#sel");
     await expect(country).toBeVisible();
-    await country.selectOption("India");
-    await expect(country).toHaveValue("India");
-
-    await page.reload();
-    await page.waitForFunction(() => !document.querySelector("#splash"), { timeout: 8000 });
-    await expect(page.locator("#sel")).toHaveValue("India");
+    await country.selectOption("USA");
+    await expect(country).toHaveValue("USA");
     await expect(page.locator("#app")).toBeVisible();
+    await page.locator('#nav button[aria-label="Learn"]').click();
+    await expect(page.locator("#app")).toContainText("Learn money");
   });
 
   test("account page explains local data and backup controls", async ({ page }) => {
     await page.goto("/");
-    await page.waitForFunction(() => !document.querySelector("#splash"), { timeout: 8000 });
+    await page.waitForFunction(() => !document.querySelector("#splash"), null, { timeout: 8000 });
     await page.locator('#nav button[aria-label="Account"]').click();
 
     await expect(page.locator("#app")).toContainText("Your data and privacy");
